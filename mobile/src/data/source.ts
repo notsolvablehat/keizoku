@@ -86,6 +86,8 @@ async function runRemote(name: string, input: unknown): Promise<MutationResult> 
 export async function sendMutation(name: MutationName | "undo", input: unknown): Promise<MutationResult> {
   const r = isLocal() ? (name === "undo" ? await undoLocal(input) : await runLocal(name, input)) : await runRemote(name, input);
   // A small vibration to feel each save. (Reminders and the widget re-plan from the refreshed data.)
+  // Usage counting saves in the background, so it stays silent.
+  if (name === "recordUsage") return r;
   if (!r.ok) tapFailed();
   else if (name === "undo") tapUndone();
   else tapSaved();

@@ -192,12 +192,16 @@ export const quota = pgTable(
     id: uuid().primaryKey().defaultRandom(),
     userId: userId(),
     app: text().notNull(),
+    /** The Android app it counts (e.g. com.instagram.android), set when it was picked on a phone. */
+    package: text(),
     monthlyMinutes: integer().notNull(),
     startedOn: date({ mode: "string" }).notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex("quota_user_app_uq").on(t.userId, sql`lower(${t.app})`),
+    uniqueIndex("quota_user_package_uq").on(t.userId, t.package).where(sql`${t.package} is not null`),
+    check("quota_package_fmt", sql`${t.package} is null or ${t.package} ~ '^[A-Za-z][A-Za-z0-9_]*([.][A-Za-z0-9_]+)+$'`),
     unique("quota_id_user_uq").on(t.id, t.userId),
     check("quota_app_len", sql`char_length(${t.app}) between 1 and 40`),
     check("quota_minutes_range", sql`${t.monthlyMinutes} between 60 and 5940`),
@@ -222,6 +226,27 @@ export const quotaBorrow = pgTable(
     foreignKey({ name: "borrow_quota_owner_fk", columns: [t.quotaId, t.userId], foreignColumns: [quota.id, quota.userId] }).onDelete("cascade"),
     check("borrow_minutes_range", sql`${t.minutes} between 1 and 60`),
     check("borrow_month_fmt", sql`${t.month} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`),
+  ],
+);
+
+/**
+ * Minutes an app was open on a day, counted by the Android app from the phone's own usage records.
+ * The phone is the source of truth: it rewrites recent days as it recounts them.
+ */
+export const quotaUsage = pgTable(
+  "quota_usage",
+  {
+    quotaId: uuid().notNull(),
+    userId: userId(),
+    date: date({ mode: "string" }).notNull(),
+    minutes: smallint().notNull(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: "quota_usage_pk", columns: [t.quotaId, t.date] }),
+    index("quota_usage_user_date_idx").on(t.userId, t.date),
+    foreignKey({ name: "usage_quota_owner_fk", columns: [t.quotaId, t.userId], foreignColumns: [quota.id, quota.userId] }).onDelete("cascade"),
+    check("usage_minutes_range", sql`${t.minutes} between 0 and 1440`),
   ],
 );
 

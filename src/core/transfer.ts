@@ -15,7 +15,8 @@ export type KeizokuBackup = {
   format: "keizoku-backup";
   version: 1;
   exportedAt: string;
-  data: { habits: Row[]; checkIns: Row[]; floorDays: Row[]; focusSessions: Row[]; quotas: Row[]; quotaBorrows: Row[] };
+  /** quotaUsage arrived with app counting; older backups have none. */
+  data: { habits: Row[]; checkIns: Row[]; floorDays: Row[]; focusSessions: Row[]; quotas: Row[]; quotaBorrows: Row[]; quotaUsage?: Row[] };
 };
 
 /** Drops the owner column; the importer sets its own. */
@@ -26,13 +27,14 @@ const strip = (row: Row) => {
 };
 
 export async function exportData(db: Db, userId: string): Promise<KeizokuBackup> {
-  const [habits, checkIns, floorDays, focusSessions, quotas, quotaBorrows] = await Promise.all([
+  const [habits, checkIns, floorDays, focusSessions, quotas, quotaBorrows, quotaUsage] = await Promise.all([
     db.select().from(s.habit).where(eq(s.habit.userId, userId)),
     db.select().from(s.checkIn).where(eq(s.checkIn.userId, userId)),
     db.select().from(s.floorDay).where(eq(s.floorDay.userId, userId)),
     db.select().from(s.focusSession).where(eq(s.focusSession.userId, userId)),
     db.select().from(s.quota).where(eq(s.quota.userId, userId)),
     db.select().from(s.quotaBorrow).where(eq(s.quotaBorrow.userId, userId)),
+    db.select().from(s.quotaUsage).where(eq(s.quotaUsage.userId, userId)),
   ]);
   // A JSON round trip turns Dates into ISO strings, so the file is plain data.
   return JSON.parse(
@@ -47,6 +49,7 @@ export async function exportData(db: Db, userId: string): Promise<KeizokuBackup>
         focusSessions: focusSessions.map(strip),
         quotas: quotas.map(strip),
         quotaBorrows: quotaBorrows.map(strip),
+        quotaUsage: quotaUsage.map(strip),
       },
     }),
   ) as KeizokuBackup;
@@ -57,7 +60,7 @@ const backupSchema = z.object({
   format: z.literal("keizoku-backup"),
   version: z.literal(1),
   exportedAt: z.string(),
-  data: z.object({ habits: rows, checkIns: rows, floorDays: rows, focusSessions: rows, quotas: rows, quotaBorrows: rows }),
+  data: z.object({ habits: rows, checkIns: rows, floorDays: rows, focusSessions: rows, quotas: rows, quotaBorrows: rows, quotaUsage: rows.optional() }),
 });
 
 /** Checks that a file or request body is a Keizoku backup. Throws UserError otherwise. */
@@ -82,7 +85,8 @@ const pick = (row: Row, keys: string[]) => Object.fromEntries(keys.filter((k) =>
 const HABIT = ["id", "name", "full", "min", "days", "reminder", "focus", "position", "startedOn", "archivedOn", "fixed", "createdAt"];
 const CHECK = ["habitId", "date", "kind", "createdAt"];
 const FOCUS = ["id", "habitId", "date", "minutes", "createdAt"];
-const QUOTA = ["id", "app", "monthlyMinutes", "startedOn", "createdAt"];
+const QUOTA = ["id", "app", "package", "monthlyMinutes", "startedOn", "createdAt"];
+const USAGE = ["quotaId", "date", "minutes", "updatedAt"];
 const BORROW = ["id", "quotaId", "month", "minutes", "createdAt"];
 
 /**
@@ -102,7 +106,7 @@ export async function importData(db: Db, userId: string, backup: KeizokuBackup, 
   };
   const prep = (r: Row, keys: string[], links: string[]) => {
     const out = pick(r, keys);
-    if (typeof out.createdAt === "string") out.createdAt = new Date(out.createdAt);
+    for (const k of ["createdAt", "updatedAt"]) if (typeof out[k] === "string") out[k] = new Date(out[k] as string);
     for (const k of links) if (out[k] != null) out[k] = remap(out[k]);
     return { ...out, userId };
   };
@@ -127,6 +131,7 @@ export async function importData(db: Db, userId: string, backup: KeizokuBackup, 
     await insert(s.focusSession, d.focusSessions.map((r) => prep(r, FOCUS, ["id", "habitId"])));
     await insert(s.quota, d.quotas.map((r) => prep(r, QUOTA, ["id"])));
     await insert(s.quotaBorrow, d.quotaBorrows.map((r) => prep(r, BORROW, ["id", "quotaId"])));
+    await insert(s.quotaUsage, (d.quotaUsage ?? []).map((r) => prep(r, USAGE, ["quotaId"])));
   });
 }
 

@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { App } from "@capacitor/app";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BellRing } from "lucide-react";
 import { BottomSheet } from "@/components/arc/bottom-sheet/bottom-sheet";
 import { Button } from "@/components/arc/button/button";
-import { useAppState } from "@/data/client";
+import { useAppState, useMutate } from "@/data/client";
 import { activeHabits, currentStreak, dayProgress, indexChecks } from "@/lib/habits";
 import { settings, useSettings } from "../settings-store";
+import { freshUsage } from "../usage";
 import { updateWidget } from "../widget";
 import { askPermission, syncReminders } from "./schedule";
 
@@ -16,6 +18,7 @@ import { askPermission, syncReminders } from "./schedule";
 export function PhoneSync() {
   const { data } = useAppState();
   const { notify, loaded } = useSettings();
+  useUsageSync(data);
 
   useEffect(() => {
     void settings.load();
@@ -70,4 +73,38 @@ export function PhoneSync() {
       </div>
     </BottomSheet>
   );
+}
+
+/**
+ * Counts quota apps' minutes from Android's records and saves the days that changed: whenever the data
+ * loads and whenever the app comes back to the front. A save reloads the data, which finds nothing new.
+ */
+function useUsageSync(data: ReturnType<typeof useAppState>["data"]) {
+  const { run } = useMutate();
+  const busy = useRef(false);
+  const latest = useRef(data);
+
+  const sync = useRef(async () => {
+    const current = latest.current;
+    if (!current || busy.current) return;
+    busy.current = true;
+    try {
+      const entries = await freshUsage(current);
+      for (let i = 0; i < entries.length; i += 400) await run("recordUsage", { entries: entries.slice(i, i + 400) });
+    } catch (err) {
+      console.warn("Couldn't count app usage this time", err);
+    } finally {
+      busy.current = false;
+    }
+  });
+
+  useEffect(() => {
+    latest.current = data;
+    if (data) void sync.current();
+  }, [data]);
+
+  useEffect(() => {
+    const sub = App.addListener("resume", () => void sync.current());
+    return () => void sub.then((s) => s.remove());
+  }, []);
 }

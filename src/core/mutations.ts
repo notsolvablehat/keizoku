@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, isNull, max, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, max, or, sql } from "drizzle-orm";
 import type { z } from "zod";
 import * as s from "@/db/schema";
 import { diffDays, todayISO, type ISODate } from "@/lib/dates";
@@ -150,17 +150,19 @@ const handlers: Handlers = {
     return row.id;
   },
 
-  async saveQuota({ db, userId, undo }, { app, hours, today }) {
+  async saveQuota({ db, userId, undo }, { app, hours, today, package: pkg }) {
     nearToday(today);
+    // The same app, by name or by the phone's app id.
     const [existing] = await db.select().from(s.quota)
-      .where(and(eq(s.quota.userId, userId), sql`lower(${s.quota.app}) = lower(${app})`));
+      .where(and(eq(s.quota.userId, userId), pkg ? or(sql`lower(${s.quota.app}) = lower(${app})`, eq(s.quota.package, pkg)) : sql`lower(${s.quota.app}) = lower(${app})`));
     if (existing) {
-      await db.update(s.quota).set({ monthlyMinutes: hours * 60 }).where(and(eq(s.quota.id, existing.id), eq(s.quota.userId, userId)));
-      undo({ op: "upd", table: "quota", id: existing.id, set: { monthlyMinutes: existing.monthlyMinutes } });
+      const set = { monthlyMinutes: hours * 60, ...(pkg ? { package: pkg } : {}) };
+      await db.update(s.quota).set(set).where(and(eq(s.quota.id, existing.id), eq(s.quota.userId, userId)));
+      undo({ op: "upd", table: "quota", id: existing.id, set: { monthlyMinutes: existing.monthlyMinutes, package: existing.package } });
       return existing.id;
     }
     const [row] = await db.insert(s.quota)
-      .values({ userId, app, monthlyMinutes: hours * 60, startedOn: today })
+      .values({ userId, app, package: pkg ?? null, monthlyMinutes: hours * 60, startedOn: today })
       .returning({ id: s.quota.id });
     undo({ op: "del", table: "quota", ids: [row.id] });
     return row.id;
@@ -170,8 +172,17 @@ const handlers: Handlers = {
     const [q] = await db.select().from(s.quota).where(and(eq(s.quota.id, id), eq(s.quota.userId, userId)));
     if (!q) return;
     const borrows = await db.select().from(s.quotaBorrow).where(and(eq(s.quotaBorrow.quotaId, id), eq(s.quotaBorrow.userId, userId)));
+    const usage = await db.select().from(s.quotaUsage).where(and(eq(s.quotaUsage.quotaId, id), eq(s.quotaUsage.userId, userId)));
     await db.delete(s.quota).where(and(eq(s.quota.id, id), eq(s.quota.userId, userId)));
-    undo({ op: "ins", table: "quota", rows: [q] }, { op: "ins", table: "quotaBorrow", rows: borrows });
+    undo({ op: "ins", table: "quota", rows: [q] }, { op: "ins", table: "quotaBorrow", rows: borrows }, { op: "ins", table: "quotaUsage", rows: usage });
+  },
+
+  async recordUsage({ db, userId }, { entries }) {
+    // Counted, not chosen: nothing to undo. The (quota, owner) key refuses another person's quota.
+    for (const e of entries) nearToday(e.date, 40);
+    await db.insert(s.quotaUsage)
+      .values(entries.map((e) => ({ ...e, userId })))
+      .onConflictDoUpdate({ target: [s.quotaUsage.quotaId, s.quotaUsage.date], set: { minutes: sql`excluded.minutes`, updatedAt: sql`now()` } });
   },
 };
 

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { formatMinutes, nextMonthPool, perDay, poolAdvice, poolForMonth, prorate } from "./quota";
 import type { Quota } from "./types";
+import { usedInMonth, usedOn } from "./quota";
 
-const q: Quota = { id: "q", app: "X", monthlyMinutes: 600, startedOn: "2026-11-05" };
+const q: Quota = { id: "q", app: "X", package: null, monthlyMinutes: 600, startedOn: "2026-11-05" };
 
 describe("pools", () => {
   it("pro-rates the first month from the day it was set up", () => {
@@ -35,5 +36,18 @@ describe("words", () => {
     expect(poolAdvice(15, 14)).toContain("Bold strategy");
     expect(poolAdvice(2, 14)).toContain("Respect");
     expect(poolAdvice(10, 14)).toBe("4h less than last month. A good first squeeze.");
+  });
+});
+
+describe("usage", () => {
+  it("adds up one quota's counted minutes in a month", () => {
+    const usage = [
+      { quotaId: "q", date: "2026-12-01", minutes: 40 },
+      { quotaId: "q", date: "2026-12-22", minutes: 25 },
+      { quotaId: "q", date: "2026-11-30", minutes: 90 },
+      { quotaId: "other", date: "2026-12-05", minutes: 70 },
+    ];
+    expect(usedInMonth(usage, "q", "2026-12")).toBe(65);
+    expect(usedOn(usage, "q", "2026-12-22")).toBe(25);
   });
 });

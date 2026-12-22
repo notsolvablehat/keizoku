@@ -10,7 +10,7 @@ import type { Db } from "./db";
 
 type Row = Record<string, unknown>;
 const BY_ID = { habit: s.habit, focusSession: s.focusSession, quota: s.quota } as const;
-const INSERTABLE = { ...BY_ID, quotaBorrow: s.quotaBorrow, checkIn: s.checkIn } as const;
+const INSERTABLE = { ...BY_ID, quotaBorrow: s.quotaBorrow, checkIn: s.checkIn, quotaUsage: s.quotaUsage } as const;
 
 export type UndoStep =
   | { op: "del"; table: keyof typeof BY_ID; ids: string[] }
@@ -23,7 +23,7 @@ export type UndoStep =
 /** JSON turned timestamps into strings; Drizzle wants Dates back for timestamp columns. */
 function revive(row: Row): Row {
   const out: Row = { ...row };
-  if (typeof out.createdAt === "string") out.createdAt = new Date(out.createdAt);
+  for (const k of ["createdAt", "updatedAt"]) if (typeof out[k] === "string") out[k] = new Date(out[k] as string);
   return out;
 }
 

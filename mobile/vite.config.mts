@@ -28,6 +28,7 @@ export default defineConfig(({ mode }) => ({
       { find: /^@\/data\/source$/, replacement: here("./src/data/source.ts") },
       { find: /^@\/data\/app-extras$/, replacement: here("./src/data/app-extras.tsx") },
       { find: /^@\/data\/feel$/, replacement: here("./src/haptics.ts") },
+      { find: /^@\/data\/device$/, replacement: here("./src/data/device.ts") },
       { find: /^@\/lib\/auth-client$/, replacement: here("./src/auth-client.ts") },
       { find: /^next\/link$/, replacement: here("./src/shims/link.tsx") },
       { find: /^next\/navigation$/, replacement: here("./src/shims/navigation.ts") },

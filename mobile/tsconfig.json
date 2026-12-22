@@ -15,6 +15,7 @@
     "paths": {
       "@/data/source": ["./src/data/source.ts"],
       "@/data/feel": ["./src/haptics.ts"],
+      "@/data/device": ["./src/data/device.ts"],
       "@/data/app-extras": ["./src/data/app-extras.tsx"],
       "@/lib/auth-client": ["./src/auth-client.ts"],
       "next/link": ["./src/shims/link.tsx"],

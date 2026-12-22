@@ -6,6 +6,7 @@ import { MAX_HOURS, MIN_HOURS } from "./quota";
 /** Input shapes for every write, shared by the forms and the API (which re-checks everything). */
 
 const isoDate = z.string().refine(isValidISODate, "Not a date");
+const androidPackage = z.string().max(200).regex(/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$/, "Not an Android app id");
 
 export const habitInput = z.object({
   id: z.uuid().optional(),
@@ -31,7 +32,17 @@ export const mutations = {
   undoCheckIn: z.object({ habitId: z.uuid(), date: isoDate }),
   setFloorDay: z.object({ date: isoDate, on: z.boolean() }),
   logFocus: z.object({ habitId: z.uuid(), date: isoDate, minutes: z.number().int().min(1).max(180) }),
-  saveQuota: z.object({ app: z.string().trim().min(1).max(40), hours: z.number().int().min(MIN_HOURS).max(MAX_HOURS), today: isoDate }),
+  saveQuota: z.object({
+    app: z.string().trim().min(1).max(40),
+    hours: z.number().int().min(MIN_HOURS).max(MAX_HOURS),
+    today: isoDate,
+    /** The Android app to count, when it was picked on a phone. */
+    package: androidPackage.optional(),
+  }),
+  /** Counted minutes from the phone; each entry replaces that day's number. */
+  recordUsage: z.object({
+    entries: z.array(z.object({ quotaId: z.uuid(), date: isoDate, minutes: z.number().int().min(0).max(1440) })).min(1).max(400),
+  }),
   deleteQuota: z.object({ id: z.uuid() }),
 } as const;
 

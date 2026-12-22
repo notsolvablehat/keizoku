@@ -1,5 +1,5 @@
 import { daysInMonth, monthKey, prevMonthKey, type ISODate } from "./dates";
-import type { Borrow, Quota } from "./types";
+import type { Borrow, Quota, Usage } from "./types";
 
 /** Monthly app pools. Borrowing X minutes now costs 2X from next month. */
 
@@ -25,6 +25,14 @@ export function prorate(monthlyMinutes: number, from: ISODate): number {
 
 export const borrowedIn = (borrows: Borrow[], quotaId: string, month: string) =>
   borrows.filter((b) => b.quotaId === quotaId && b.month === month).reduce((s, b) => s + b.minutes, 0);
+
+/** Minutes the phone counted for a quota's app in a month (YYYY-MM). */
+export const usedInMonth = (usage: Usage[], quotaId: string, month: string) =>
+  usage.filter((u) => u.quotaId === quotaId && u.date.startsWith(month)).reduce((s, u) => s + u.minutes, 0);
+
+/** Minutes counted on one day. */
+export const usedOn = (usage: Usage[], quotaId: string, date: ISODate) =>
+  usage.find((u) => u.quotaId === quotaId && u.date === date)?.minutes ?? 0;
 
 /** Next month's pool after this month's borrowing. */
 export const nextMonthPool = (q: Quota, borrows: Borrow[], month: string) =>
