@@ -1,0 +1,44 @@
+import { App as CapApp } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
+import { Keyboard } from "@capacitor/keyboard";
+import { LocalNotifications } from "@capacitor/local-notifications";
+import { SplashScreen } from "@capacitor/splash-screen";
+import { StatusBar, Style } from "@capacitor/status-bar";
+import type { NavigateFunction } from "react-router";
+import { APP_HOME } from "@/lib/site";
+
+let done = false;
+
+/** The app's tab pages: back from one of them goes to Today, and from Today leaves the app. */
+const TABS = ["/history", "/quotas", "/habits"];
+
+/**
+ * Native behaviour on Android: the back button closes an open sheet first, then walks back through the
+ * app (and leaves it from Today or the intro); the status bar matches the charcoal background; tapping a
+ * reminder opens Today; the splash screen hides once the first screen is drawn. Nothing in a browser.
+ */
+export async function setupNative(navigate: NavigateFunction) {
+  if (done || !Capacitor.isNativePlatform()) return;
+  done = true;
+  await CapApp.addListener("backButton", () => {
+    const dialog = document.querySelector('[role="dialog"][data-state="open"], [role="dialog"]:not([data-state])');
+    if (dialog) {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      return;
+    }
+    const path = window.location.pathname;
+    if (path === APP_HOME || path === "/welcome" || path === "/") void CapApp.exitApp();
+    else if (path === "/first-habit") void navigate(APP_HOME, { replace: true });
+    else if (TABS.includes(path)) void navigate(APP_HOME, { replace: true });
+    else if (window.history.length > 1) void navigate(-1);
+    else void navigate(APP_HOME, { replace: true });
+  });
+  void StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined);
+  void StatusBar.setBackgroundColor({ color: "#141414" }).catch(() => undefined);
+  await LocalNotifications.addListener("localNotificationActionPerformed", ({ notification }) => {
+    const route = (notification.extra as { route?: string } | undefined)?.route;
+    if (route) void navigate(route);
+  });
+  await Keyboard.setAccessoryBarVisible({ isVisible: false }).catch(() => undefined);
+  await SplashScreen.hide();
+}

@@ -1,0 +1,57 @@
+# Keizoku — agent guide
+
+`README.md` has the overview. This is what an agent needs to work safely.
+
+## Working with the owner
+
+- **Package installs:** the owner OK'd installing uiarc / shadcn components directly (`npx shadcn@latest add @uiarc/<name>`). For other packages, add them to `setup.sh` (one script the user runs) and wait for them to confirm.
+- **Checks:** don't run typecheck / lint / tests / builds after every change; run `npm run typecheck && npm run lint && npm test` (and `npm run mobile:typecheck` for app changes) when asked to commit.
+- **Commits:** only when asked. `.env.local` must never be committed.
+- **Database:** Keizoku has its own database. Never point `DATABASE_URL` at paisa's (its `.env.local` is production).
+- Design source of truth: the Claude design canvas https://claude.ai/artifact/DvjU85SkkVk2h7osq2bZyF (App screens, Brand, Motion).
+
+## Next.js 16
+
+This isn't the Next.js in older training data: `proxy.ts` replaces middleware, `params`/`searchParams` are Promises, `headers()` is async. Check `node_modules/next/dist/docs/` before using an API you're unsure of.
+
+## Look: uiarc everywhere
+
+All UI is built from **uiarc** components (shadcn registry `@uiarc`, copied into `src/components/arc`, owned code). Don't hand-roll a control uiarc has; check `https://uiarc.dev/r/registry.json` first and read the copied source for props (they differ from shadcn). Icons are **Lucide** (`lucide-react`), the set uiarc draws. Keizoku's own pieces with no uiarc match: the hour `WheelPicker` (moved with uiarc's motion springs), `AppGlyph`, `SproutMark`, the Lottie player.
+
+Palette: lime on charcoal, dark only (`<html data-theme="dark">`). `globals.css` re-points uiarc's tokens (`--background`, `--surface`, `--surface-muted`, `--foreground`, `--text-secondary`, `--accent` = lime, `--control-on` …) at it; style screens with those (`text-(--text-secondary)`, `bg-(--surface)`). Lime only for the ring, the main action (`<Button variant="accent">`, one per screen) and active states. No red: `--danger`/`--warning` are chalk, so errors read as chalk + icon + words. Geist font. Touch targets ≥ 44px. Tailwind utilities lose to uiarc's CSS-module rules: use the `!` suffix to override.
+
+### uiarc local changes (re-apply if a component is re-installed)
+- `dialog`, `bottom-sheet`, `card`: `render={<motion.div/>}` → `asChild` + `<motion.div>` child (Radix 1.x has no `render`). `tooltip`: Trigger gets `asChild`.
+- `dialog.module.css` `.content`: inset and max-height leave out `env(safe-area-inset-*)` (Android status/gesture bars).
+- `button`: extra `accent` variant (lime main action).
+- `expanding-button-group` (the dock): `lg` size (44px), and `navigation` (one tap runs on touch, current page gets `aria-current` and a lime icon).
+- `bottom-sheet`: a sheet with a single detent hugs its content (`.fit`); the detent is only its maximum.
+- `empty-state`: `icon={false}` leaves the icon out (Today's empty screen has its own art).
+- `gauge` (Today and focus rings): `readout` (centre text instead of %), `size`, `hideCaption`.
+- `input`: `labelAccessory` (a (?) help tip or "Optional" beside the label).
+- `activity-heatmap.module.css`: `--cell` sized by `--weeks` (16 weeks), not always a year.
+- `toast` was replaced by `toast-stack` (it has an action button, used for Undo). `.keizoku-toasts` in `globals.css` lifts it above the dock.
+
+## Shared screens
+
+Every screen in `src/components/screens/` runs on the website (Next.js) and in the app (Vite + react-router). So screens:
+- import `next/link` and `next/navigation` only for `Link`, `useRouter` (push/replace/back/refresh), `usePathname`, `useSearchParams` — the app shims exactly these;
+- read data only through `@/data/client` and write through `useMutate().run(name, input)`;
+- never import `server-only` modules.
+
+Toasts: `const toast = useToast(); toast.say(text, { label: "Undo", run })` / `toast.fail(error)` (`components/toast.tsx`). Links that look like buttons are uiarc `Button`s calling `router.push`.
+
+A new write: add its zod schema to `mutations` in `src/lib/validate.ts` and its handler in `src/core/mutations.ts`, which must record its undo with `undo(step…)` (`src/core/undo.ts`). A new table: add it to `src/core/transfer.ts` (backups, copying between phone and account). A new page: add the route in `src/app/(app)/…`, in `mobile/src/App.tsx`, and in `src/proxy.ts`'s matcher.
+
+## Data: one core, two databases (like paisa)
+
+- `src/core/` (state read, every write with its undo, backups) takes any Drizzle `Db`: node-postgres on the server, PGlite on the phone (`mobile/src/db/local.ts`, runs `drizzle/*.sql` itself). Never import `@/db` or `server-only` there.
+- The app swaps `@/data/source` (phone DB or API), `@/data/app-extras` (account menu) and `@/data/feel` (haptics) in `mobile/vite.config.mts` and `mobile/tsconfig.json`.
+- Server writes: `/api/m/<action>` (cookie writes must be same-origin, `sameOriginWrite`; the app uses a bearer token). Undo tokens are HMAC-signed with `BETTER_AUTH_SECRET`, user-bound, 5 s (`src/server/undo.ts`). `/api/m/export|import|delete-account` are bearer-only.
+- Composite FKs `(habit_id, user_id)` / `(quota_id, user_id)` stop cross-user rows in the database itself. Keep that for new tables. Drizzle puts a new UNIQUE after the FKs that need it: check the order in generated SQL.
+- Sign-in rate limits are stored in the database (`rate_limit`), so they hold on serverless.
+
+## Words
+
+Plain and friendly. Never "anchor" in anything a person reads (say habit); "easy day" for a Life-happened day; "tiny version" or "minimum" for the small one.
+No " · " separators in text people read: write it out ("20 minutes of a book, or 2 pages", "5 habits and 4 app limits").

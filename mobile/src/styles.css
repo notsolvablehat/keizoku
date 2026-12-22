@@ -1,0 +1,17 @@
+/* The app uses the website's styles as they are, with the font bundled. */
+@import "@fontsource-variable/geist";
+@import "../../src/components/arc/foundation.css";
+@import "../../src/app/globals.css";
+
+/* Tailwind scans the shared screens (src/) and the app's own files. */
+@source "../../src";
+@source "./";
+
+/* Pull to refresh: the grown sprout sways while the data reloads. */
+@keyframes sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[sway_1s_ease-in-out_infinite\] { animation: none !important; }
+}

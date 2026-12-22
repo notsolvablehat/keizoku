@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon for reminders: the Sprout in plain white (Android tints it). Soil left out: too thin at this size. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <group android:translateX="-23" android:translateY="-21">
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M50,73V48" />
+        <path android:fillColor="#FFFFFF" android:pathData="M50,56c-14,0 -22,-10 -22,-22 12,0 22,8 22,22z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M50,50c0,-16 10,-26 24,-26 0,14 -10,26 -24,26z" />
+    </group>
+</vector>

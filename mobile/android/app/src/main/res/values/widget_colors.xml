@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keizoku's palette for the home-screen widget. Always dark, like the app. -->
+<resources>
+    <color name="widget_bg">#141414</color>
+    <color name="widget_edge">#262624</color>
+    <color name="widget_track">#2E2E2B</color>
+    <color name="widget_chalk">#F2F2EF</color>
+    <color name="widget_muted">#75756E</color>
+    <color name="widget_lime">#C6F432</color>
+</resources>

@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+/*
+ * Keizoku: lime on charcoal. Lime only for the ring, the main action and active states.
+ * The UI is built from uiarc components (src/components/arc). Their tokens (--background, --surface, --accent …) are
+ * re-pointed at this palette below, so every Arc component matches. Keizoku is dark only: <html data-theme="dark">.
+ */
+@theme {
+  --color-bg: #141414;
+  --color-card: #1c1c1b;
+  --color-raised: #232321;
+  --color-graphite: #2a2a27;
+  --color-line: #3a3a36;
+  --color-line-strong: #4a4a45;
+  --color-chalk: #f2f2ef;
+  --color-stone: #a3a39c;
+  --color-dim: #75756e;
+  --color-lime: #c6f432;
+  --color-moss: #2b3411;
+  --color-moss-line: #3e4c18;
+  --color-moss-ink: #d9e8a8;
+  --color-heat-0: #242422;
+  --color-heat-1: #3a4417;
+  --color-heat-2: #5b6e1e;
+  --color-heat-3: #86a326;
+  --color-heat-4: #abd12d;
+  --color-heat-5: #c6f432;
+  --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* uiarc tokens → Keizoku palette. `html:root` out-ranks foundation.css's `:root[data-theme="dark"]`. */
+html:root,
+html:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #141414;
+  --surface: #1c1c1b;
+  --surface-raised: #232321;
+  --surface-muted: #2a2a27;
+  --foreground: #f2f2ef;
+  --text-secondary: #a3a39c;
+  --text-muted: #75756e;
+  --border: #2a2a27;
+  --border-subtle: #242422;
+  --border-strong: #4a4a45;
+  --accent: #c6f432;
+  --accent-strong: #d6fb63;
+  --accent-subtle: color-mix(in oklab, #c6f432 14%, transparent);
+  --accent-foreground: #141414;
+  --control-on: #c6f432;
+  --control-fill: #c6f432;
+  --control-glyph: #141414;
+  --control-thumb: #f2f2ef;
+  --control-thumb-on: #141414;
+  --control-track: #3a3a36;
+  --control-track-hover: #4a4a45;
+  /* No red in Keizoku: problems are chalk outlines with an icon and words; good news is lime. */
+  --success: #c6f432;
+  --info: #c6f432;
+  --warning: #f2f2ef;
+  --danger: #f2f2ef;
+  --shadow-resting: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-raised: 0 8px 22px rgb(0 0 0 / 0.35);
+  --shadow-floating: 0 22px 55px rgb(0 0 0 / 0.45);
+  --focus-outline: #c6f432;
+  --font-display: "Geist Variable", system-ui, sans-serif;
+  --font-body: "Geist Variable", system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-bg);
+}
+body {
+  background: var(--color-bg);
+  color: var(--color-chalk);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+input::placeholder {
+  color: var(--color-dim);
+}
+/* Room for the floating dock and the phone's own bars. */
+.pb-dock {
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+}
+.pt-safe {
+  /* The phone's status bar plus breathing room, so nothing sits right under the clock. */
+  padding-top: max(28px, calc(env(safe-area-inset-top) + 20px));
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* uiarc ToastStack sits above the floating dock. */
+.keizoku-toasts {
+  bottom: calc(100px + env(safe-area-inset-bottom)) !important;
+}
+
+/* Reading pages: privacy, terms, contact, delete account (components/legal/legal-page.tsx). */
+.legal-prose { font-size: 16px; line-height: 1.65; color: var(--text-secondary); }
+.legal-prose h2 { margin: 2.5rem 0 0.75rem; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--foreground); }
+.legal-prose p, .legal-prose ul, .legal-prose ol { margin: 0 0 1rem; }
+.legal-prose ul { list-style: disc; padding-left: 1.25rem; }
+.legal-prose ol { list-style: decimal; padding-left: 1.25rem; }
+.legal-prose li { margin: 0.35rem 0; }
+.legal-prose strong { color: var(--foreground); font-weight: 600; }
+.legal-prose a { color: var(--foreground); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.legal-prose a:hover { text-decoration-color: var(--accent); }
