@@ -154,6 +154,44 @@ public class UsageBridgePlugin extends Plugin {
         });
     }
 
+    /** The quota limits for the lock, as JSON from the app (mobile/src/usage.ts). Applies at once. */
+    @PluginMethod
+    public void setLimits(PluginCall call) {
+        JSArray limits = call.getArray("limits", new JSArray());
+        LockStore.save(getContext(), limits.toString());
+        QuotaLockService svc = QuotaLockService.running;
+        if (svc != null) svc.narrow();
+        call.resolve();
+    }
+
+    /** Whether the quota lock is switched on in Android's Accessibility settings. */
+    @PluginMethod
+    public void lockStatus(PluginCall call) {
+        String enabled = Settings.Secure.getString(getContext().getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        String me = getContext().getPackageName() + "/" + QuotaLockService.class.getName();
+        String shortMe = getContext().getPackageName() + "/.QuotaLockService";
+        boolean on = enabled != null && (enabled.contains(me) || enabled.contains(shortMe));
+        JSObject out = new JSObject();
+        out.put("enabled", on);
+        call.resolve(out);
+    }
+
+    /** Opens Android's Accessibility settings, where the person switches the quota lock on. */
+    @PluginMethod
+    public void openLockSettings(PluginCall call) {
+        Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(i);
+        call.resolve();
+    }
+
+    /** Where the lock screen asked the app to go (its Borrow button), once. */
+    @PluginMethod
+    public void takeRoute(PluginCall call) {
+        JSObject out = new JSObject();
+        out.put("route", LockStore.takeRoute(getContext()));
+        call.resolve(out);
+    }
+
     private boolean granted() {
         Context ctx = getContext();
         AppOpsManager ops = (AppOpsManager) ctx.getSystemService(Context.APP_OPS_SERVICE);

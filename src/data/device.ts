@@ -18,3 +18,8 @@ export function useUsageAccess(): { access: UsageAccess; open: () => void } {
 export async function listPhoneApps(): Promise<PhoneApp[]> {
   return [];
 }
+
+/** The quota lock lives in the Android app only. */
+export function useQuotaLock(): { enabled: boolean | null; open: () => void } {
+  return { enabled: null, open: () => undefined };
+}

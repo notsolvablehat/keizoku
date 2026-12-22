@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The quota lock (QuotaLockService): only window-change events, never the screen's contents, and the
+  service narrows packageNames to the apps that have a quota as soon as it starts.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/quota_lock_description"
+    android:isAccessibilityTool="false"
+    android:notificationTimeout="300"
+    android:packageNames="in.mohammedyaseenagha.keizoku" />

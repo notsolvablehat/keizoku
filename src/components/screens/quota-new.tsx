@@ -4,9 +4,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useAppState, useMutate } from "@/data/client";
 import { COUNTS_APPS, listPhoneApps, type PhoneApp } from "@/data/device";
-import type { Quota } from "@/lib/types";
+import type { Quota, QuotaRemoval } from "@/lib/types";
+import { ConfirmMorph } from "../arc/confirm-morph/confirm-morph";
 import { KNOWN_APPS } from "@/lib/apps";
-import { daysInMonth, firstOfNextMonth, monthKey } from "@/lib/dates";
+import { daysInMonth, firstOfNextMonth, monthKey, shortDay } from "@/lib/dates";
 import { formatMinutes, MAX_HOURS, MIN_HOURS, perDay, poolAdvice, prorate } from "@/lib/quota";
 import { Alert } from "../arc/alert/alert";
 import { Badge } from "../arc/badge/badge";
@@ -34,6 +35,8 @@ export function QuotaNewScreen() {
       today={data.today}
       preset={preset}
       presetPackage={existing?.package ?? null}
+      existing={existing}
+      removals={data.quotaRemovals}
       linkFirst={params.get("link") === "1" && !existing?.package}
       startHours={existing ? Math.round(existing.monthlyMinutes / 60) : 10}
     />
@@ -42,12 +45,21 @@ export function QuotaNewScreen() {
 
 const PRESETS = [5, 10, 15].map((n) => ({ value: String(n), label: `${n}h` }));
 
-type FlowProps = { quotas: Quota[]; today: string; preset: string | null; presetPackage: string | null; linkFirst: boolean; startHours: number };
+type FlowProps = {
+  quotas: Quota[];
+  today: string;
+  preset: string | null;
+  presetPackage: string | null;
+  existing?: Quota;
+  removals: QuotaRemoval[];
+  linkFirst: boolean;
+  startHours: number;
+};
 
-function QuotaFlow({ quotas, today, preset, presetPackage, linkFirst, startHours }: FlowProps) {
+function QuotaFlow({ quotas, today, preset, presetPackage, existing, removals, linkFirst, startHours }: FlowProps) {
   const router = useRouter();
   const toast = useToast();
-  const { run, pending } = useMutate();
+  const { run, undo, pending } = useMutate();
   const taken = quotas.map((q) => q.app);
   const [app, setApp] = useState<string | null>(preset);
   const [pkg, setPkg] = useState<string | null>(presetPackage);
@@ -56,6 +68,13 @@ function QuotaFlow({ quotas, today, preset, presetPackage, linkFirst, startHours
   const [linking, setLinking] = useState(linkFirst);
   const [custom, setCustom] = useState("");
   const [hours, setHours] = useState(startHours);
+  // Aggressive on purpose: a quota for an app whose quota was removed before can't be removed or raised.
+  const removedBefore = !existing && app ? removals.find((r) => r.app.toLowerCase() === app.toLowerCase() || (!!pkg && r.package === pkg)) : undefined;
+  const strictNote = existing?.strict
+    ? `You removed ${existing.app}'s quota once before, so this one can't be removed or raised. You can still lower it.`
+    : removedBefore
+      ? `Last time you removed ${app}'s quota, on ${shortDay(removedBefore.removedOn)}. This time it stays: once saved it can't be removed or raised. Pick a number you mean.`
+      : null;
   const editing = !!preset && taken.some((t) => t.toLowerCase() === preset.toLowerCase());
   const month = monthKey(today);
   const daysLeft = daysInMonth(month) - Number(today.slice(8, 10)) + 1;
@@ -142,7 +161,7 @@ function QuotaFlow({ quotas, today, preset, presetPackage, linkFirst, startHours
           Monthly pool
           <HelpTip title="Monthly pool">One bucket of hours for the whole month, not a daily limit. Spend three hours on Sunday and none on Monday if you like. When it&apos;s empty the app locks until the 1st, and borrowing costs double.</HelpTip>
         </span>
-        <WheelPicker value={hours} min={MIN_HOURS} max={MAX_HOURS} onChange={setHours} unit="hours" label="Hours per month" />
+        <WheelPicker value={hours} min={MIN_HOURS} max={existing?.strict ? startHours : MAX_HOURS} onChange={setHours} unit="hours" label="Hours per month" />
         <span className="text-sm text-(--text-secondary)">About {perDay(hours * 60, daysInMonth(month))} min a day, used however you like</span>
         <ChipGroup
           label="Quick picks"
@@ -152,13 +171,38 @@ function QuotaFlow({ quotas, today, preset, presetPackage, linkFirst, startHours
           onValueChange={(v) => v[0] && setHours(Number(v[0]))}
         />
       </section>
-      <Alert tone="info" title="Tip">{poolAdvice(hours, null)}</Alert>
+      {strictNote ? (
+        <Alert tone="warning" title="This one stays">{strictNote}</Alert>
+      ) : (
+        <Alert tone="info" title="Tip">{poolAdvice(hours, null)}</Alert>
+      )}
       {!editing && daysLeft < daysInMonth(month) && (
         <p className="text-[13px] leading-snug text-(--text-secondary)">
           This month has {daysLeft} days left, so it gets {formatMinutes(thisMonth)}. The full {hours}h starts on {firstOfNextMonth(today)}. Borrowing costs double.
         </p>
       )}
-      <Button variant="accent" size="lg" onClick={save} loading={pending} className="mt-auto">Save quota</Button>
+      <div className="mt-auto flex flex-col gap-2">
+        <Button variant="accent" size="lg" onClick={save} loading={pending}>Save quota</Button>
+        {existing && !existing.strict && (
+          <ConfirmMorph
+            label="Remove quota"
+            prompt="Remove? The next one stays."
+            confirmLabel="Remove"
+            cancelLabel="Keep"
+            pendingLabel="Removing"
+            doneLabel="Removed"
+            tone="danger"
+            className="self-center"
+            onConfirm={async () => {
+              const res = await run("deleteQuota", { id: existing.id, today });
+              if (!res.ok) throw new Error(res.error);
+              const token = res.undo;
+              toast.say(`${existing.app} has no limit now`, token ? { label: "Undo", run: () => void undo(token) } : undefined);
+              router.push("/quotas");
+            }}
+          />
+        )}
+      </div>
     </main>
   );
 }

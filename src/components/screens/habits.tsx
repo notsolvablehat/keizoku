@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAppState, useMutate } from "@/data/client";
 import { useAccountMenu } from "@/data/app-extras";
+import { avatarDataUri } from "@/lib/avatar";
 import { activeHabits, describeDays, ownHabits } from "@/lib/habits";
 import { Badge } from "../arc/badge/badge";
 import { BottomSheet } from "../arc/bottom-sheet/bottom-sheet";
@@ -45,7 +46,7 @@ export function HabitsScreen() {
           <h1 className="mt-0.5 text-[30px] font-bold tracking-tight">Habits</h1>
         </div>
         <UserMenu
-          user={{ name: data.user.name, email: data.user.email }}
+          user={{ name: data.user.name, email: data.user.email, avatarSrc: avatarDataUri(data.user.email) }}
           showTheme={false}
           align="end"
           items={menu.items}

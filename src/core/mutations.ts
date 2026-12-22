@@ -1,8 +1,9 @@
 import { and, asc, eq, gte, isNull, max, or, sql } from "drizzle-orm";
 import type { z } from "zod";
 import * as s from "@/db/schema";
-import { diffDays, todayISO, type ISODate } from "@/lib/dates";
+import { diffDays, monthKey, todayISO, type ISODate } from "@/lib/dates";
 import { HARD_LIMIT, SOFT_LIMIT } from "@/lib/habits";
+import { BORROW_STEP, borrowedIn, MAX_BORROW } from "@/lib/quota";
 import { habitIssues, mutations, type FieldErrors, type MutationName } from "@/lib/validate";
 import type { Db } from "./db";
 import { runUndo, type UndoStep } from "./undo";
@@ -156,25 +157,56 @@ const handlers: Handlers = {
     const [existing] = await db.select().from(s.quota)
       .where(and(eq(s.quota.userId, userId), pkg ? or(sql`lower(${s.quota.app}) = lower(${app})`, eq(s.quota.package, pkg)) : sql`lower(${s.quota.app}) = lower(${app})`));
     if (existing) {
+      if (existing.strict && hours * 60 > existing.monthlyMinutes) {
+        throw new UserError(`${existing.app}'s quota is one you came back to, so it can only go down. Keep it at ${Math.round(existing.monthlyMinutes / 60)}h or lower.`);
+      }
       const set = { monthlyMinutes: hours * 60, ...(pkg ? { package: pkg } : {}) };
       await db.update(s.quota).set(set).where(and(eq(s.quota.id, existing.id), eq(s.quota.userId, userId)));
       undo({ op: "upd", table: "quota", id: existing.id, set: { monthlyMinutes: existing.monthlyMinutes, package: existing.package } });
       return existing.id;
     }
+    // Removed once before: this time it stays.
+    const [removed] = await db.select({ id: s.quotaRemoval.id }).from(s.quotaRemoval)
+      .where(and(eq(s.quotaRemoval.userId, userId), pkg ? or(sql`lower(${s.quotaRemoval.app}) = lower(${app})`, eq(s.quotaRemoval.package, pkg)) : sql`lower(${s.quotaRemoval.app}) = lower(${app})`))
+      .limit(1);
     const [row] = await db.insert(s.quota)
-      .values({ userId, app, package: pkg ?? null, monthlyMinutes: hours * 60, startedOn: today })
+      .values({ userId, app, package: pkg ?? null, monthlyMinutes: hours * 60, startedOn: today, strict: !!removed })
       .returning({ id: s.quota.id });
     undo({ op: "del", table: "quota", ids: [row.id] });
     return row.id;
   },
 
-  async deleteQuota({ db, userId, undo }, { id }) {
+  async deleteQuota({ db, userId, undo }, { id, today }) {
+    nearToday(today);
     const [q] = await db.select().from(s.quota).where(and(eq(s.quota.id, id), eq(s.quota.userId, userId)));
     if (!q) return;
+    if (q.strict) throw new UserError(`You removed ${q.app}'s quota once already. This one stays: stick with what you set out to do.`, undefined, "strict");
     const borrows = await db.select().from(s.quotaBorrow).where(and(eq(s.quotaBorrow.quotaId, id), eq(s.quotaBorrow.userId, userId)));
     const usage = await db.select().from(s.quotaUsage).where(and(eq(s.quotaUsage.quotaId, id), eq(s.quotaUsage.userId, userId)));
     await db.delete(s.quota).where(and(eq(s.quota.id, id), eq(s.quota.userId, userId)));
-    undo({ op: "ins", table: "quota", rows: [q] }, { op: "ins", table: "quotaBorrow", rows: borrows }, { op: "ins", table: "quotaUsage", rows: usage });
+    const [removal] = await db.insert(s.quotaRemoval)
+      .values({ userId, app: q.app, package: q.package, monthlyMinutes: q.monthlyMinutes, removedOn: today })
+      .returning({ id: s.quotaRemoval.id });
+    undo(
+      { op: "del", table: "quotaRemoval", ids: [removal.id] },
+      { op: "ins", table: "quota", rows: [q] },
+      { op: "ins", table: "quotaBorrow", rows: borrows },
+      { op: "ins", table: "quotaUsage", rows: usage },
+    );
+  },
+
+  async borrowQuota({ db, userId, undo }, { id, today }) {
+    nearToday(today);
+    const [q] = await db.select().from(s.quota).where(and(eq(s.quota.id, id), eq(s.quota.userId, userId)));
+    if (!q) throw new UserError("That quota doesn't exist.");
+    const month = monthKey(today);
+    const borrows = await db.select({ quotaId: s.quotaBorrow.quotaId, month: s.quotaBorrow.month, minutes: s.quotaBorrow.minutes })
+      .from(s.quotaBorrow).where(and(eq(s.quotaBorrow.quotaId, id), eq(s.quotaBorrow.userId, userId), eq(s.quotaBorrow.month, month)));
+    if (borrowedIn(borrows, id, month) + BORROW_STEP > MAX_BORROW) {
+      throw new UserError(`That's the most you can borrow for ${q.app} this month. It opens again on the 1st.`, undefined, "borrow-limit");
+    }
+    const [row] = await db.insert(s.quotaBorrow).values({ userId, quotaId: id, month, minutes: BORROW_STEP }).returning({ id: s.quotaBorrow.id });
+    undo({ op: "del", table: "quotaBorrow", ids: [row.id] });
   },
 
   async recordUsage({ db, userId }, { entries }) {

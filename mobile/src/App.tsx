@@ -6,6 +6,7 @@ import { FocusScreen } from "@/components/screens/focus";
 import { HabitFormScreen } from "@/components/screens/habit-form";
 import { HabitsScreen } from "@/components/screens/habits";
 import { HistoryScreen } from "@/components/screens/history";
+import { WeekScreen } from "@/components/screens/week";
 import { QuotaNewScreen } from "@/components/screens/quota-new";
 import { QuotasScreen } from "@/components/screens/quotas";
 import { TodayScreen } from "@/components/screens/today";
@@ -95,6 +96,7 @@ function Screens() {
         <Route element={<AppLayout />}>
           <Route path="/today" element={<TodayScreen />} />
           <Route path="/history" element={<HistoryScreen />} />
+          <Route path="/week" element={<WeekScreen />} />
           <Route path="/habits" element={<HabitsScreen />} />
           <Route path="/habits/new" element={<HabitFormScreen />} />
           <Route path="/habits/edit" element={<EditHabit />} />

@@ -6,7 +6,7 @@ import { Button } from "@/components/arc/button/button";
 import { useAppState, useMutate } from "@/data/client";
 import { activeHabits, currentStreak, dayProgress, indexChecks } from "@/lib/habits";
 import { settings, useSettings } from "../settings-store";
-import { freshUsage } from "../usage";
+import { freshUsage, pushLimits, warnQuotas } from "../usage";
 import { updateWidget } from "../widget";
 import { askPermission, syncReminders } from "./schedule";
 
@@ -91,6 +91,11 @@ function useUsageSync(data: ReturnType<typeof useAppState>["data"]) {
     try {
       const entries = await freshUsage(current);
       for (let i = 0; i < entries.length; i += 400) await run("recordUsage", { entries: entries.slice(i, i + 400) });
+      // With nothing new to save, these numbers are current: hand them to the lock and the warnings.
+      if (!entries.length) {
+        await pushLimits(current);
+        await warnQuotas(current);
+      }
     } catch (err) {
       console.warn("Couldn't count app usage this time", err);
     } finally {

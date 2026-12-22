@@ -1,7 +1,7 @@
 import { App } from "@capacitor/app";
 import { useEffect, useState } from "react";
 import type { PhoneApp, UsageAccess } from "@/data/device-types";
-import { hasUsageAccess, onAndroid, UsageBridge } from "../usage";
+import { hasUsageAccess, lockEnabled, onAndroid, openLockSettings, UsageBridge } from "../usage";
 
 /** The app's version of `@/data/device`: it lists this phone's apps and knows whether it may count them. */
 
@@ -34,4 +34,17 @@ export function listPhoneApps(): Promise<PhoneApp[]> {
       return [];
     });
   return cached;
+}
+
+/** Whether the quota lock is on in Android's Accessibility settings, rechecked on coming back. */
+export function useQuotaLock(): { enabled: boolean | null; open: () => void } {
+  const [enabled, setEnabled] = useState<boolean | null>(onAndroid() ? false : null);
+  useEffect(() => {
+    if (!onAndroid()) return;
+    const check = () => void lockEnabled().then(setEnabled);
+    check();
+    const sub = App.addListener("resume", check);
+    return () => void sub.then((s) => s.remove());
+  }, []);
+  return { enabled, open: () => void openLockSettings() };
 }

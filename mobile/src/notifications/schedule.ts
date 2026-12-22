@@ -1,7 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { addDays, type ISODate } from "@/lib/dates";
-import { checkOf, countsOn, indexChecks } from "@/lib/habits";
+import { checkOf, countsOn, indexChecks, statusOf } from "@/lib/habits";
 import type { AppState, Habit } from "@/lib/types";
 import { settings } from "../settings-store";
 
@@ -67,7 +67,8 @@ export function plan(data: AppState, now: Date, opts: { reminders: boolean; nudg
       const day = addDays(today, d);
       if (!countsOn(h, day)) continue;
       // Already done today: nothing to remind. Later days aren't known yet.
-      if (d === 0 && checkOf(idx, h.id, day)) continue;
+      // Done or marked missed today: nothing left to remind about.
+      if (d === 0 && statusOf(idx, h.id, day)) continue;
       const prev = addDays(day, -1);
       // Missed yesterday: known for today; for tomorrow, "today isn't done yet", re-planned the moment it is.
       const missedPrev = (d === 0 || d === 1) && countsOn(h, prev) && !checkOf(idx, h.id, prev) && prev >= h.startedOn;

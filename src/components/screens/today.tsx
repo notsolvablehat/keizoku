@@ -39,7 +39,7 @@ export function TodayScreen() {
     const list = todayList(data.habits, idx, data.today);
     return {
       list,
-      done: list.filter((r) => r.kind).length,
+      done: list.filter((r) => r.kind === "full" || r.kind === "min").length,
       total: list.length,
       next: nextUp(data.habits, idx, data.today),
       missed: missedYesterday(data.habits, idx, data.today),
@@ -65,16 +65,11 @@ export function TodayScreen() {
   const mark = async (h: Habit, kind: CheckKind) => {
     const res = await run("checkIn", { habitId: h.id, date: today, kind });
     if (!res.ok) return toast.fail(res.error);
-    toast.say(kind === "full" ? `${h.name} done` : `Minimum done for ${h.name}`, {
+    toast.say(kind === "full" ? `${h.name} done` : kind === "min" ? `Minimum done for ${h.name}` : `${h.name} marked as missed. Tomorrow counts.`, {
       label: "Undo",
       run: () => void run("undoCheckIn", { habitId: h.id, date: today }),
     });
   };
-  const undo = async (h: Habit) => {
-    const res = await run("undoCheckIn", { habitId: h.id, date: today });
-    if (!res.ok) toast.fail(res.error);
-  };
-
   if (data.habits.every((h) => h.archivedOn)) {
     return (
       <main className="pt-safe pb-dock flex flex-col items-center gap-2 px-6">
@@ -93,7 +88,15 @@ export function TodayScreen() {
   return (
     <main className="pt-safe pb-dock relative flex flex-col gap-4 px-5">
       <div className="flex items-center justify-between">
-        <p className="text-[13px] font-medium text-(--text-secondary)">{longDay(today)}</p>
+        <button
+          type="button"
+          onClick={() => router.push("/week")}
+          className="-m-1 flex items-center gap-1 rounded-lg p-1 text-[13px] font-medium text-(--text-secondary)"
+          aria-label={`${longDay(today)}. See this week`}
+        >
+          {longDay(today)}
+          <span className="rounded-full border border-(--border) px-2 py-0.5 text-[11px] text-(--foreground)">Week</span>
+        </button>
         <span className="flex items-center gap-0.5">
           <HelpTip title="Life happened?" label="What does Life happened do?">
             Sick, travelling, a long day? Make today an easy day: it only asks for each habit&apos;s tiny version, and doing
@@ -160,6 +163,9 @@ export function TodayScreen() {
                 Did the minimum
               </Button>
             </div>
+            <Button variant="ghost" size="sm" onClick={() => mark(next, "missed")} className="self-center !text-(--text-muted)">
+              I didn&rsquo;t do it today
+            </Button>
             {next.focus && !floor && (
               <Button variant="ghost" onClick={() => router.push(`/focus?habit=${next.id}`)}>
                 <Play size={16} className="text-(--accent)" aria-hidden="true" />
@@ -168,29 +174,25 @@ export function TodayScreen() {
             )}
           </div>
         </Card>
-      ) : total > 0 ? (
+      ) : total > 0 && done === total ? (
         <Alert tone="success" title="All done.">
           Every habit done today. Phone down, lights off. Tomorrow starts tonight.
+        </Alert>
+      ) : total > 0 ? (
+        <Alert tone="info" title="That's today.">
+          {done} of {total} done. A miss is fine; two in a row isn&rsquo;t. Tomorrow, get the missed ones in, even the tiny version.
         </Alert>
       ) : null}
 
       {list.length > 0 && (
         <div className="flex flex-col gap-2">
-          <div className="text-[13px] text-(--text-secondary)">Done today</div>
+          <div className="text-[13px] text-(--text-secondary)">Today so far</div>
           <div className="flex flex-wrap gap-2">
             {list.every((r) => !r.kind) && <Badge pill>Nothing yet</Badge>}
             {list.filter((r) => r.kind).map(({ habit, kind }) => (
-              <button
-                key={habit.id}
-                type="button"
-                onClick={() => undo(habit)}
-                aria-label={`${habit.name}, ${kind === "min" ? "minimum" : "full"} done. Tap to undo.`}
-                className="rounded-full"
-              >
-                <Badge pill size="lg" tone={kind === "min" ? "neutral" : "success"}>
-                  {habit.name}{kind === "min" ? " (minimum)" : ""}
-                </Badge>
-              </button>
+              <Badge key={habit.id} pill size="lg" tone={kind === "full" ? "success" : "neutral"} className={kind === "missed" ? "line-through opacity-60" : undefined}>
+                {habit.name}{kind === "min" ? " (minimum)" : kind === "missed" ? " (missed)" : ""}
+              </Badge>
             ))}
           </div>
         </div>

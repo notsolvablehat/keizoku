@@ -11,6 +11,26 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
+        <!-- The quota lock: see QuotaLockService.java and res/xml/quota_lock_service.xml. -->
+        <service
+            android:name=".QuotaLockService"
+            android:exported="false"
+            android:label="@string/quota_lock_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/quota_lock_service" />
+        </service>
+
+        <activity
+            android:name=".LockActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=".lock"
+            android:theme="@style/AppTheme.NoActionBar" />
+
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
             android:name=".MainActivity"

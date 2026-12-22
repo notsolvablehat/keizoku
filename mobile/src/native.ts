@@ -5,6 +5,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { StatusBar, Style } from "@capacitor/status-bar";
 import type { NavigateFunction } from "react-router";
+import { takeLockRoute } from "./usage";
 import { APP_HOME } from "@/lib/site";
 
 let done = false;
@@ -39,6 +40,13 @@ export async function setupNative(navigate: NavigateFunction) {
     const route = (notification.extra as { route?: string } | undefined)?.route;
     if (route) void navigate(route);
   });
+  // The quota lock's "Borrow 15 min" opens the app on the borrow sheet.
+  const followLock = async () => {
+    const route = await takeLockRoute();
+    if (route) void navigate(route);
+  };
+  void followLock();
+  await CapApp.addListener("resume", () => void followLock());
   await Keyboard.setAccessoryBarVisible({ isVisible: false }).catch(() => undefined);
   await SplashScreen.hide();
 }

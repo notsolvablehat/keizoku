@@ -135,7 +135,8 @@ export const habit = pgTable(
   ],
 );
 
-export const checkKind = pgEnum("check_kind", ["full", "min"]);
+/** full or min: done. missed: the person said they didn't do it (an honest miss, it counts as one). */
+export const checkKind = pgEnum("check_kind", ["full", "min", "missed"]);
 
 /** One per habit per day: the full version or the minimum. */
 export const checkIn = pgTable(
@@ -195,6 +196,8 @@ export const quota = pgTable(
     /** The Android app it counts (e.g. com.instagram.android), set when it was picked on a phone. */
     package: text(),
     monthlyMinutes: integer().notNull(),
+    /** Set when this app's quota was removed before: this one can't be removed or raised, only lowered. */
+    strict: boolean().notNull().default(false),
     startedOn: date({ mode: "string" }).notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -227,6 +230,21 @@ export const quotaBorrow = pgTable(
     check("borrow_minutes_range", sql`${t.minutes} between 1 and 60`),
     check("borrow_month_fmt", sql`${t.month} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`),
   ],
+);
+
+/** A quota someone removed. Setting one for the same app again makes the new one strict. */
+export const quotaRemoval = pgTable(
+  "quota_removal",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: userId(),
+    app: text().notNull(),
+    package: text(),
+    monthlyMinutes: integer().notNull(),
+    removedOn: date({ mode: "string" }).notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("quota_removal_user_idx").on(t.userId)],
 );
 
 /**

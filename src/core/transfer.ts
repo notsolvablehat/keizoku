@@ -16,7 +16,7 @@ export type KeizokuBackup = {
   version: 1;
   exportedAt: string;
   /** quotaUsage arrived with app counting; older backups have none. */
-  data: { habits: Row[]; checkIns: Row[]; floorDays: Row[]; focusSessions: Row[]; quotas: Row[]; quotaBorrows: Row[]; quotaUsage?: Row[] };
+  data: { habits: Row[]; checkIns: Row[]; floorDays: Row[]; focusSessions: Row[]; quotas: Row[]; quotaBorrows: Row[]; quotaUsage?: Row[]; quotaRemovals?: Row[] };
 };
 
 /** Drops the owner column; the importer sets its own. */
@@ -27,7 +27,7 @@ const strip = (row: Row) => {
 };
 
 export async function exportData(db: Db, userId: string): Promise<KeizokuBackup> {
-  const [habits, checkIns, floorDays, focusSessions, quotas, quotaBorrows, quotaUsage] = await Promise.all([
+  const [habits, checkIns, floorDays, focusSessions, quotas, quotaBorrows, quotaUsage, quotaRemovals] = await Promise.all([
     db.select().from(s.habit).where(eq(s.habit.userId, userId)),
     db.select().from(s.checkIn).where(eq(s.checkIn.userId, userId)),
     db.select().from(s.floorDay).where(eq(s.floorDay.userId, userId)),
@@ -35,6 +35,7 @@ export async function exportData(db: Db, userId: string): Promise<KeizokuBackup>
     db.select().from(s.quota).where(eq(s.quota.userId, userId)),
     db.select().from(s.quotaBorrow).where(eq(s.quotaBorrow.userId, userId)),
     db.select().from(s.quotaUsage).where(eq(s.quotaUsage.userId, userId)),
+    db.select().from(s.quotaRemoval).where(eq(s.quotaRemoval.userId, userId)),
   ]);
   // A JSON round trip turns Dates into ISO strings, so the file is plain data.
   return JSON.parse(
@@ -50,6 +51,7 @@ export async function exportData(db: Db, userId: string): Promise<KeizokuBackup>
         quotas: quotas.map(strip),
         quotaBorrows: quotaBorrows.map(strip),
         quotaUsage: quotaUsage.map(strip),
+        quotaRemovals: quotaRemovals.map(strip),
       },
     }),
   ) as KeizokuBackup;
@@ -60,7 +62,7 @@ const backupSchema = z.object({
   format: z.literal("keizoku-backup"),
   version: z.literal(1),
   exportedAt: z.string(),
-  data: z.object({ habits: rows, checkIns: rows, floorDays: rows, focusSessions: rows, quotas: rows, quotaBorrows: rows, quotaUsage: rows.optional() }),
+  data: z.object({ habits: rows, checkIns: rows, floorDays: rows, focusSessions: rows, quotas: rows, quotaBorrows: rows, quotaUsage: rows.optional(), quotaRemovals: rows.optional() }),
 });
 
 /** Checks that a file or request body is a Keizoku backup. Throws UserError otherwise. */
@@ -85,7 +87,8 @@ const pick = (row: Row, keys: string[]) => Object.fromEntries(keys.filter((k) =>
 const HABIT = ["id", "name", "full", "min", "days", "reminder", "focus", "position", "startedOn", "archivedOn", "fixed", "createdAt"];
 const CHECK = ["habitId", "date", "kind", "createdAt"];
 const FOCUS = ["id", "habitId", "date", "minutes", "createdAt"];
-const QUOTA = ["id", "app", "package", "monthlyMinutes", "startedOn", "createdAt"];
+const QUOTA = ["id", "app", "package", "monthlyMinutes", "startedOn", "strict", "createdAt"];
+const REMOVAL = ["id", "app", "package", "monthlyMinutes", "removedOn", "createdAt"];
 const USAGE = ["quotaId", "date", "minutes", "updatedAt"];
 const BORROW = ["id", "quotaId", "month", "minutes", "createdAt"];
 
@@ -120,6 +123,7 @@ export async function importData(db: Db, userId: string, backup: KeizokuBackup, 
     await tx.delete(s.habit).where(eq(s.habit.userId, userId));
     await tx.delete(s.quota).where(eq(s.quota.userId, userId));
     await tx.delete(s.floorDay).where(eq(s.floorDay.userId, userId));
+    await tx.delete(s.quotaRemoval).where(eq(s.quotaRemoval.userId, userId));
 
     const insert = async (table: Parameters<Db["insert"]>[0], list: Row[]) => {
       // Batches keep each statement well under Postgres's parameter limit.
@@ -132,6 +136,7 @@ export async function importData(db: Db, userId: string, backup: KeizokuBackup, 
     await insert(s.quota, d.quotas.map((r) => prep(r, QUOTA, ["id"])));
     await insert(s.quotaBorrow, d.quotaBorrows.map((r) => prep(r, BORROW, ["id", "quotaId"])));
     await insert(s.quotaUsage, (d.quotaUsage ?? []).map((r) => prep(r, USAGE, ["quotaId"])));
+    await insert(s.quotaRemoval, (d.quotaRemovals ?? []).map((r) => prep(r, REMOVAL, ["id"])));
   });
 }
 

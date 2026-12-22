@@ -1,5 +1,5 @@
 import { addDays, diffDays, weekdayMon0, type ISODate } from "./dates";
-import type { CheckIn, CheckKind, Habit } from "./types";
+import type { CheckIn, CheckKind, DoneKind, Habit } from "./types";
 
 /** Pure rules for habits, days, streaks and history. Every screen and the tests use these. */
 
@@ -40,7 +40,14 @@ export function indexChecks(checks: CheckIn[]): CheckIndex {
   return m;
 }
 
-export const checkOf = (idx: CheckIndex, habitId: string, date: ISODate) => idx.get(key(habitId, date)) ?? null;
+/** What was recorded for a habit on a day: done (full or min), missed, or nothing yet. */
+export const statusOf = (idx: CheckIndex, habitId: string, date: ISODate): CheckKind | null => idx.get(key(habitId, date)) ?? null;
+
+/** How a habit was done that day, or null when it wasn't (nothing recorded, or marked missed). */
+export const checkOf = (idx: CheckIndex, habitId: string, date: ISODate): DoneKind | null => {
+  const k = statusOf(idx, habitId, date);
+  return k === "missed" ? null : k;
+};
 
 export type DayProgress = { total: number; done: number; full: number; kept: boolean | null };
 
@@ -57,13 +64,14 @@ export function dayProgress(habits: Habit[], idx: CheckIndex, iso: ISODate): Day
   return { total, done, full, kept: total === 0 ? null : done === total };
 }
 
-/** Today's habits in order, with what's been done. */
+/** Today's habits in order, with what's been recorded: done (full/min), missed, or nothing yet (null). */
 export function todayList(habits: Habit[], idx: CheckIndex, today: ISODate) {
   return activeHabits(habits)
     .filter((h) => countsOn(h, today))
-    .map((h) => ({ habit: h, kind: checkOf(idx, h.id, today) }));
+    .map((h) => ({ habit: h, kind: statusOf(idx, h.id, today) }));
 }
 
+/** The first of today's habits with nothing recorded yet. */
 export function nextUp(habits: Habit[], idx: CheckIndex, today: ISODate): Habit | null {
   return todayList(habits, idx, today).find((r) => r.kind === null)?.habit ?? null;
 }

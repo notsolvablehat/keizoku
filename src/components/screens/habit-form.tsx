@@ -183,7 +183,7 @@ function HabitForm({ habit, others, today }: { habit?: Habit; others: Habit[]; t
           {habit && !habit.fixed && (
             <ConfirmMorph
               label="Remove habit"
-              prompt={`Remove ${habit.name}? Its history stays.`}
+              prompt="Remove it? History stays."
               confirmLabel="Remove"
               cancelLabel="Keep"
               pendingLabel="Removing"

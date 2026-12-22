@@ -66,7 +66,7 @@ export function historyCsv(backup: KeizokuBackup): string {
     .map((c) => ({
       date: String(c.date),
       habit: name.get(String(c.habitId)) ?? "",
-      done: c.kind === "full" ? "Full" : "Minimum",
+      done: c.kind === "full" ? "Full" : c.kind === "min" ? "Minimum" : "Missed",
       focus: focus.get(`${c.habitId}|${c.date}`) ?? 0,
     }))
     .sort((a, b) => b.date.localeCompare(a.date) || a.habit.localeCompare(b.habit));

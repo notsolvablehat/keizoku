@@ -28,7 +28,7 @@ export const mutations = {
   moveHabit: z.object({ id: z.uuid(), dir: z.enum(["up", "down"]) }),
   /** The full new order of the active habits, first to last. */
   reorderHabits: z.object({ ids: z.array(z.uuid()).min(1).max(20) }),
-  checkIn: z.object({ habitId: z.uuid(), date: isoDate, kind: z.enum(["full", "min"]) }),
+  checkIn: z.object({ habitId: z.uuid(), date: isoDate, kind: z.enum(["full", "min", "missed"]) }),
   undoCheckIn: z.object({ habitId: z.uuid(), date: isoDate }),
   setFloorDay: z.object({ date: isoDate, on: z.boolean() }),
   logFocus: z.object({ habitId: z.uuid(), date: isoDate, minutes: z.number().int().min(1).max(180) }),
@@ -43,7 +43,9 @@ export const mutations = {
   recordUsage: z.object({
     entries: z.array(z.object({ quotaId: z.uuid(), date: isoDate, minutes: z.number().int().min(0).max(1440) })).min(1).max(400),
   }),
-  deleteQuota: z.object({ id: z.uuid() }),
+  deleteQuota: z.object({ id: z.uuid(), today: isoDate }),
+  /** 15 more minutes now, 30 fewer next month. */
+  borrowQuota: z.object({ id: z.uuid(), today: isoDate }),
 } as const;
 
 export type MutationName = keyof typeof mutations;

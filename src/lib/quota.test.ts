@@ -3,7 +3,7 @@ import { formatMinutes, nextMonthPool, perDay, poolAdvice, poolForMonth, prorate
 import type { Quota } from "./types";
 import { usedInMonth, usedOn } from "./quota";
 
-const q: Quota = { id: "q", app: "X", package: null, monthlyMinutes: 600, startedOn: "2026-11-05" };
+const q: Quota = { id: "q", app: "X", package: null, monthlyMinutes: 600, startedOn: "2026-11-05", strict: false };
 
 describe("pools", () => {
   it("pro-rates the first month from the day it was set up", () => {
@@ -15,6 +15,8 @@ describe("pools", () => {
     const borrows = [{ quotaId: "q", month: "2026-11", minutes: 10 }, { quotaId: "q", month: "2026-11", minutes: 5 }];
     expect(poolForMonth(q, borrows, "2026-12")).toBe(570);
     expect(nextMonthPool(q, [{ quotaId: "q", month: "2026-12", minutes: 10 }], "2026-12")).toBe(580);
+    // Borrowed this month: added now.
+    expect(poolForMonth(q, [{ quotaId: "q", month: "2026-12", minutes: 15 }], "2026-12")).toBe(615);
   });
   it("never goes below zero, and is empty before it starts", () => {
     expect(poolForMonth(q, [{ quotaId: "q", month: "2026-11", minutes: 400 }], "2026-12")).toBe(0);

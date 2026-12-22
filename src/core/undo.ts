@@ -9,7 +9,7 @@ import type { Db } from "./db";
  */
 
 type Row = Record<string, unknown>;
-const BY_ID = { habit: s.habit, focusSession: s.focusSession, quota: s.quota } as const;
+const BY_ID = { habit: s.habit, focusSession: s.focusSession, quota: s.quota, quotaRemoval: s.quotaRemoval, quotaBorrow: s.quotaBorrow } as const;
 const INSERTABLE = { ...BY_ID, quotaBorrow: s.quotaBorrow, checkIn: s.checkIn, quotaUsage: s.quotaUsage } as const;
 
 export type UndoStep =
@@ -17,7 +17,7 @@ export type UndoStep =
   | { op: "ins"; table: keyof typeof INSERTABLE; rows: Row[] }
   | { op: "upd"; table: "habit" | "quota"; id: string; set: Row }
   /** Put a day's check-in back as it was: a kind, or none. */
-  | { op: "check"; habitId: string; date: string; kind: "full" | "min" | null }
+  | { op: "check"; habitId: string; date: string; kind: "full" | "min" | "missed" | null }
   | { op: "floor"; date: string; on: boolean };
 
 /** JSON turned timestamps into strings; Drizzle wants Dates back for timestamp columns. */

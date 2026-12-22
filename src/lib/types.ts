@@ -1,6 +1,8 @@
 import type { ISODate } from "./dates";
 
-export type CheckKind = "full" | "min";
+export type CheckKind = "full" | "min" | "missed";
+/** A check-in that counts as done. */
+export type DoneKind = "full" | "min";
 
 export type Habit = {
   id: string;
@@ -22,7 +24,9 @@ export type FixedHabit = "wake" | "sleep";
 
 export type CheckIn = { habitId: string; date: ISODate; kind: CheckKind };
 export type FocusSession = { id: string; habitId: string; date: ISODate; minutes: number };
-export type Quota = { id: string; app: string; package: string | null; monthlyMinutes: number; startedOn: ISODate };
+export type Quota = { id: string; app: string; package: string | null; monthlyMinutes: number; startedOn: ISODate; strict: boolean };
+/** A quota that was removed, remembered so the next one for that app stays. */
+export type QuotaRemoval = { app: string; package: string | null; removedOn: ISODate };
 /** Minutes an app was open on one day, as counted on the phone. */
 export type Usage = { quotaId: string; date: ISODate; minutes: number };
 export type Borrow = { quotaId: string; month: string; minutes: number };
@@ -39,4 +43,5 @@ export type AppState = {
   borrows: Borrow[];
   /** This month's and last month's counted minutes. */
   usage: Usage[];
+  quotaRemovals: QuotaRemoval[];
 };

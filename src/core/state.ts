@@ -10,7 +10,7 @@ export async function loadState(db: Db, user: { id: string; name: string; email:
   await ensureFixedHabits(db, user.id, today);
   const since = addDays(today, -HISTORY_DAYS);
   const month = monthKey(today);
-  const [habits, checks, floors, focus, quotas, borrows, usage] = await Promise.all([
+  const [habits, checks, floors, focus, quotas, borrows, usage, removals] = await Promise.all([
     db
       .select({
         id: s.habit.id, name: s.habit.name, full: s.habit.full, min: s.habit.min, days: s.habit.days,
@@ -33,7 +33,7 @@ export async function loadState(db: Db, user: { id: string; name: string; email:
       .from(s.focusSession)
       .where(and(eq(s.focusSession.userId, user.id), gte(s.focusSession.date, `${prevMonthKey(month)}-01`))),
     db
-      .select({ id: s.quota.id, app: s.quota.app, package: s.quota.package, monthlyMinutes: s.quota.monthlyMinutes, startedOn: s.quota.startedOn })
+      .select({ id: s.quota.id, app: s.quota.app, package: s.quota.package, monthlyMinutes: s.quota.monthlyMinutes, startedOn: s.quota.startedOn, strict: s.quota.strict })
       .from(s.quota)
       .where(eq(s.quota.userId, user.id))
       .orderBy(asc(s.quota.createdAt)),
@@ -45,6 +45,11 @@ export async function loadState(db: Db, user: { id: string; name: string; email:
       .select({ quotaId: s.quotaUsage.quotaId, date: s.quotaUsage.date, minutes: s.quotaUsage.minutes })
       .from(s.quotaUsage)
       .where(and(eq(s.quotaUsage.userId, user.id), gte(s.quotaUsage.date, `${prevMonthKey(month)}-01`))),
+    db
+      .select({ app: s.quotaRemoval.app, package: s.quotaRemoval.package, removedOn: s.quotaRemoval.removedOn })
+      .from(s.quotaRemoval)
+      .where(eq(s.quotaRemoval.userId, user.id))
+      .orderBy(asc(s.quotaRemoval.createdAt)),
   ]);
   return {
     user: { name: user.name, email: user.email },
@@ -56,6 +61,7 @@ export async function loadState(db: Db, user: { id: string; name: string; email:
     quotas,
     borrows,
     usage,
+    quotaRemovals: removals,
   };
 }
 

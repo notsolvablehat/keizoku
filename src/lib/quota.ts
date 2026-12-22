@@ -7,13 +7,17 @@ export const BORROW_RATE = 2;
 export const MIN_HOURS = 1;
 export const MAX_HOURS = 99;
 
-/** This month's pool: pro-rated in the month it was set up, minus double what was borrowed last month. */
+/** Minutes one borrow adds now; it costs BORROW_RATE times as much next month. At most MAX_BORROW a month. */
+export const BORROW_STEP = 15;
+export const MAX_BORROW = 60;
+
+/** This month's pool: pro-rated in the month it was set up, plus what was borrowed this month, minus double what was borrowed last month. */
 export function poolForMonth(q: Quota, borrows: Borrow[], month: string): number {
   let base = q.monthlyMinutes;
   if (monthKey(q.startedOn) === month) base = prorate(q.monthlyMinutes, q.startedOn);
   else if (monthKey(q.startedOn) > month) return 0;
   const owed = borrowedIn(borrows, q.id, prevMonthKey(month)) * BORROW_RATE;
-  return Math.max(0, base - owed);
+  return Math.max(0, base - owed) + borrowedIn(borrows, q.id, month);
 }
 
 /** Minutes left for the rest of a month that started on `from` (that day included). */
