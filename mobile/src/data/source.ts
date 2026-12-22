@@ -33,10 +33,7 @@ export async function fetchState(today: string, signal?: AbortSignal): Promise<A
 
 async function loadFresh(today: string, signal?: AbortSignal): Promise<AppState> {
   if (!isLocal()) return apiJSON<AppState>(`/api/state?today=${encodeURIComponent(today)}`, { signal });
-  const db = await localDb(); const t = performance.now();
-  const r = plain(await loadState(db, { id: LOCAL_USER_ID, ...LOCAL_USER }, today));
-  console.log("KZT loadState", Math.round(performance.now() - t), "at", Math.round(performance.now()));
-  return r;
+  return plain(await loadState(await localDb(), { id: LOCAL_USER_ID, ...LOCAL_USER }, today));
 }
 
 /** Undo window, as on the server: the toast offers Undo for 5 s, plus slack for a late tap. */

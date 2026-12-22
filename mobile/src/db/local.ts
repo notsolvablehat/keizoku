@@ -26,11 +26,8 @@ export function localDb(): Promise<Db> {
 }
 
 async function open(): Promise<Db> {
-  const t0 = performance.now(); console.log("KZT open start", Math.round(t0));
   const client = await PGlite.create({ fs: keepSaving(new IdbFs("keizoku")), relaxedDurability: true });
-  console.log("KZT create", Math.round(performance.now() - t0));
   await migrate(client);
-  console.log("KZT migrate", Math.round(performance.now() - t0));
   await client.query(`insert into "user" (id, name, email) values ($1, 'You', 'you@this-phone') on conflict (id) do nothing`, [LOCAL_USER_ID]);
   return drizzle(client, { schema, casing: "snake_case" }) as unknown as Db;
 }
