@@ -4,6 +4,7 @@ import { LOCAL_USER_ID } from "@/core/db";
 import { exportData, parseBackup, type KeizokuBackup } from "@/core/transfer";
 import { todayISO } from "@/lib/dates";
 import { localDb } from "./db/local";
+import { BIG_REQUEST_MS } from "@/lib/timed-fetch";
 import { apiJSON } from "./data/remote";
 import { appState } from "./state";
 
@@ -39,7 +40,7 @@ async function saveFile(name: string, text: string, type: string): Promise<strin
 
 /** Everything, from the phone's database or the account, as a Keizoku backup. */
 export async function currentBackup(): Promise<KeizokuBackup> {
-  return appState().mode === "local" ? exportData(await localDb(), LOCAL_USER_ID) : parseBackup(await apiJSON("/api/m/export"));
+  return appState().mode === "local" ? exportData(await localDb(), LOCAL_USER_ID) : parseBackup(await apiJSON("/api/m/export", undefined, BIG_REQUEST_MS));
 }
 
 export async function exportBackup(): Promise<string> {

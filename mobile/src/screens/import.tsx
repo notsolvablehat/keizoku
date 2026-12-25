@@ -7,6 +7,7 @@ import { LOCAL_USER_ID } from "@/core/db";
 import { backupSummary, hasOwnData, importData, parseBackup, type KeizokuBackup } from "@/core/transfer";
 import { APP_HOME } from "@/lib/site";
 import { signOut } from "../auth-client";
+import { BIG_REQUEST_MS } from "@/lib/timed-fetch";
 import { api, apiJSON } from "../data/remote";
 import { localDb } from "../db/local";
 import { update, useApp } from "../state";
@@ -51,7 +52,7 @@ export function ImportScreen() {
     started.current = true;
     void (async () => {
       try {
-        const backup = parseBackup(await apiJSON("/api/m/export"));
+        const backup = parseBackup(await apiJSON("/api/m/export", undefined, BIG_REQUEST_MS));
         if (await hasOwnData(await localDb(), LOCAL_USER_ID)) setStep({ kind: "confirm-replace", backup });
         else await copy(backup);
       } catch (err) {

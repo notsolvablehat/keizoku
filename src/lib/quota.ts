@@ -1,4 +1,4 @@
-import { daysInMonth, monthKey, prevMonthKey, type ISODate } from "./dates";
+import { daysInMonth, monthKey, nextMonthKey, prevMonthKey, type ISODate } from "./dates";
 import type { Borrow, Quota, Usage } from "./types";
 
 /** Monthly app pools. Borrowing X minutes now costs 2X from next month. */
@@ -11,10 +11,18 @@ export const MAX_HOURS = 99;
 export const BORROW_STEP = 15;
 export const MAX_BORROW = 60;
 
+/** The monthly number that applies in `month`: a raise counts only from the month it starts. */
+export const minutesIn = (q: Quota, month: string) =>
+  q.raisedMinutes && q.raisedFrom && month >= q.raisedFrom ? q.raisedMinutes : q.monthlyMinutes;
+
+/** A raise still waiting for its month, or null. */
+export const pendingRaise = (q: Quota, month: string) =>
+  q.raisedMinutes && q.raisedFrom && q.raisedFrom > month ? q.raisedMinutes : null;
+
 /** This month's pool: pro-rated in the month it was set up, plus what was borrowed this month, minus double what was borrowed last month. */
 export function poolForMonth(q: Quota, borrows: Borrow[], month: string): number {
-  let base = q.monthlyMinutes;
-  if (monthKey(q.startedOn) === month) base = prorate(q.monthlyMinutes, q.startedOn);
+  let base = minutesIn(q, month);
+  if (monthKey(q.startedOn) === month) base = prorate(base, q.startedOn);
   else if (monthKey(q.startedOn) > month) return 0;
   const owed = borrowedIn(borrows, q.id, prevMonthKey(month)) * BORROW_RATE;
   return Math.max(0, base - owed) + borrowedIn(borrows, q.id, month);
@@ -40,7 +48,7 @@ export const usedOn = (usage: Usage[], quotaId: string, date: ISODate) =>
 
 /** Next month's pool after this month's borrowing. */
 export const nextMonthPool = (q: Quota, borrows: Borrow[], month: string) =>
-  Math.max(0, q.monthlyMinutes - borrowedIn(borrows, q.id, month) * BORROW_RATE);
+  Math.max(0, minutesIn(q, nextMonthKey(month)) - borrowedIn(borrows, q.id, month) * BORROW_RATE);
 
 /** About how many minutes a day a pool allows over `days` days. */
 export const perDay = (minutes: number, days: number) => (days <= 0 ? 0 : Math.round(minutes / days));

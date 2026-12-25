@@ -87,7 +87,7 @@ const pick = (row: Row, keys: string[]) => Object.fromEntries(keys.filter((k) =>
 const HABIT = ["id", "name", "full", "min", "days", "reminder", "focus", "position", "startedOn", "archivedOn", "fixed", "createdAt"];
 const CHECK = ["habitId", "date", "kind", "createdAt"];
 const FOCUS = ["id", "habitId", "date", "minutes", "createdAt"];
-const QUOTA = ["id", "app", "package", "monthlyMinutes", "startedOn", "strict", "createdAt"];
+const QUOTA = ["id", "app", "package", "monthlyMinutes", "startedOn", "strict", "raisedMinutes", "raisedFrom", "createdAt"];
 const REMOVAL = ["id", "app", "package", "monthlyMinutes", "removedOn", "createdAt"];
 const USAGE = ["quotaId", "date", "minutes", "updatedAt"];
 const BORROW = ["id", "quotaId", "month", "minutes", "createdAt"];

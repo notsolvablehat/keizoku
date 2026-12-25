@@ -24,7 +24,7 @@ export type FixedHabit = "wake" | "sleep";
 
 export type CheckIn = { habitId: string; date: ISODate; kind: CheckKind };
 export type FocusSession = { id: string; habitId: string; date: ISODate; minutes: number };
-export type Quota = { id: string; app: string; package: string | null; monthlyMinutes: number; startedOn: ISODate; strict: boolean };
+export type Quota = { id: string; app: string; package: string | null; monthlyMinutes: number; startedOn: ISODate; strict: boolean; /** A raise waiting for its month (YYYY-MM): raising never adds time to the current month. */ raisedMinutes: number | null; raisedFrom: string | null };
 /** A quota that was removed, remembered so the next one for that app stays. */
 export type QuotaRemoval = { app: string; package: string | null; removedOn: ISODate };
 /** Minutes an app was open on one day, as counted on the phone. */

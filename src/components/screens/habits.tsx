@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useAppState, useMutate } from "@/data/client";
 import { useAccountMenu } from "@/data/app-extras";
 import { avatarDataUri } from "@/lib/avatar";
+import { setTheme, useTheme } from "@/lib/theme";
 import { activeHabits, describeDays, ownHabits } from "@/lib/habits";
 import { Badge } from "../arc/badge/badge";
 import { BottomSheet } from "../arc/bottom-sheet/bottom-sheet";
@@ -20,6 +21,7 @@ export function HabitsScreen() {
   const { data, error, refetch } = useAppState();
   const { run } = useMutate();
   const menu = useAccountMenu();
+  const theme = useTheme();
   const toast = useToast();
   const router = useRouter();
   // The order sheet works on its own copy (a drag reports every step) and saves once, when it closes.
@@ -47,7 +49,8 @@ export function HabitsScreen() {
         </div>
         <UserMenu
           user={{ name: data.user.name, email: data.user.email, avatarSrc: avatarDataUri(data.user.email) }}
-          showTheme={false}
+          theme={theme}
+          onThemeChange={setTheme}
           align="end"
           items={menu.items}
           onSignOut={menu.onSignOut}

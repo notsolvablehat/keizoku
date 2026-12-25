@@ -12,6 +12,9 @@ type Props = {
   onComplete?: () => void;
 };
 
+/** Drawn on their own dark shape, so their chalk lines stay chalk in the light theme (globals.css). */
+const ON_DARK = new Set(["screen-time-hero"]);
+
 /**
  * Plays one of Keizoku's Lottie animations (lottie-web, SVG renderer, loaded on demand).
  * With Reduce Motion on, it shows the last frame and doesn't move.
@@ -42,5 +45,5 @@ export function Lottie({ name, loop = false, playKey, className, label, onComple
     };
   }, [name, loop, playKey]);
 
-  return <div ref={box} className={className} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} />;
+  return <div ref={box} className={`${ON_DARK.has(name) ? "" : "keizoku-lottie "}${className ?? ""}`} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} />;
 }

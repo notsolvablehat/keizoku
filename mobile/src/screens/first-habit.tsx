@@ -5,6 +5,7 @@ import { Button } from "@/components/arc/button/button";
 import { ChipGroup } from "@/components/arc/chip-group/chip-group";
 import { Input } from "@/components/arc/input/input";
 import { mutate } from "@/data/client";
+import { fetchState } from "@/data/source";
 import { todayISO } from "@/lib/dates";
 import { EVERY_DAY } from "@/lib/habits";
 import { APP_HOME } from "@/lib/site";
@@ -39,6 +40,13 @@ export function FirstHabitScreen() {
     if (!min.trim()) return setError("Add the tiny version too. It's what keeps a bad day from breaking the streak.");
     setBusy(true);
     const res = await mutate("saveHabit", { name: name.trim(), full: null, min: min.trim(), days: EVERY_DAY, reminder: null, focus: false, today: todayISO() });
+    if (!res.ok && !res.fields?.min) {
+      // The reply can get lost after the habit was saved: if it's there, carry on instead of asking again.
+      const state = await fetchState(todayISO()).catch(() => null);
+      if (state?.habits.some((h) => !h.archivedOn && h.name.toLowerCase() === name.trim().toLowerCase())) {
+        return void navigate(APP_HOME, { replace: true });
+      }
+    }
     setBusy(false);
     if (!res.ok) return setError(res.fields?.name ?? res.fields?.min ?? res.error);
     void navigate(APP_HOME, { replace: true });

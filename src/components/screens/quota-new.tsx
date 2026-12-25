@@ -8,7 +8,7 @@ import type { Quota, QuotaRemoval } from "@/lib/types";
 import { ConfirmMorph } from "../arc/confirm-morph/confirm-morph";
 import { KNOWN_APPS } from "@/lib/apps";
 import { daysInMonth, firstOfNextMonth, monthKey, shortDay } from "@/lib/dates";
-import { formatMinutes, MAX_HOURS, MIN_HOURS, perDay, poolAdvice, prorate } from "@/lib/quota";
+import { formatMinutes, MAX_HOURS, MIN_HOURS, minutesIn, pendingRaise, perDay, poolAdvice, prorate } from "@/lib/quota";
 import { Alert } from "../arc/alert/alert";
 import { Badge } from "../arc/badge/badge";
 import { Button } from "../arc/button/button";
@@ -38,7 +38,7 @@ export function QuotaNewScreen() {
       existing={existing}
       removals={data.quotaRemovals}
       linkFirst={params.get("link") === "1" && !existing?.package}
-      startHours={existing ? Math.round(existing.monthlyMinutes / 60) : 10}
+      startHours={existing ? Math.round(minutesIn(existing, monthKey(data.today)) / 60) : 10}
     />
   );
 }
@@ -78,13 +78,16 @@ function QuotaFlow({ quotas, today, preset, presetPackage, existing, removals, l
   const editing = !!preset && taken.some((t) => t.toLowerCase() === preset.toLowerCase());
   const month = monthKey(today);
   const daysLeft = daysInMonth(month) - Number(today.slice(8, 10)) + 1;
+  // Raising never adds time to the month you're in; it starts on the 1st.
+  const raising = !!existing && hours > startHours;
+  const waiting = existing ? pendingRaise(existing, month) : null;
   const thisMonth = editing ? hours * 60 : prorate(hours * 60, today);
 
   const save = async () => {
     if (!app) return;
     const res = await run("saveQuota", { app, hours, today, ...(pkg ? { package: pkg } : {}) });
     if (!res.ok) return toast.fail(res.error);
-    toast.say(`${app} has a budget: ${hours}h a month`);
+    toast.say(raising ? `${app} goes up to ${hours}h on ${firstOfNextMonth(today)}` : `${app} has a budget: ${hours}h a month`);
     router.push("/quotas");
   };
 
@@ -173,6 +176,14 @@ function QuotaFlow({ quotas, today, preset, presetPackage, existing, removals, l
       </section>
       {strictNote ? (
         <Alert tone="warning" title="This one stays">{strictNote}</Alert>
+      ) : raising ? (
+        <Alert tone="warning" title={`Starts on ${firstOfNextMonth(today)}`}>
+          More time waits for next month. Until then {app} stays at {startHours}h. Lowering counts right away.
+        </Alert>
+      ) : waiting ? (
+        <Alert tone="info" title={`Going up to ${formatMinutes(waiting)} on ${firstOfNextMonth(today)}`}>
+          Saving {hours}h now cancels that.
+        </Alert>
       ) : (
         <Alert tone="info" title="Tip">{poolAdvice(hours, null)}</Alert>
       )}

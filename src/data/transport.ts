@@ -1,3 +1,5 @@
+import { SLOW, timedFetch } from "@/lib/timed-fetch";
+
 /**
  * How the screens reach the server. The website calls its own API with the session cookie; the Android
  * app swaps this module (mobile/vite.config.mts) for one that calls the server with a bearer token.
@@ -15,9 +17,10 @@ export async function api(path: string, init: RequestInit = {}): Promise<Respons
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   try {
-    return await fetch(path, { ...init, headers, credentials: "same-origin", cache: "no-store" });
+    return await timedFetch(path, { ...init, headers, credentials: "same-origin", cache: "no-store" });
   } catch (err) {
     if ((err as Error)?.name === "AbortError") throw err;
+    if ((err as Error)?.message === SLOW) throw err;
     throw new Error(OFFLINE);
   }
 }

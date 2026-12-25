@@ -1,9 +1,9 @@
 import { and, asc, eq, gte, isNull, max, or, sql } from "drizzle-orm";
 import type { z } from "zod";
 import * as s from "@/db/schema";
-import { diffDays, monthKey, todayISO, type ISODate } from "@/lib/dates";
+import { diffDays, monthKey, nextMonthKey, todayISO, type ISODate } from "@/lib/dates";
 import { HARD_LIMIT, SOFT_LIMIT } from "@/lib/habits";
-import { BORROW_STEP, borrowedIn, MAX_BORROW } from "@/lib/quota";
+import { BORROW_STEP, borrowedIn, MAX_BORROW, minutesIn } from "@/lib/quota";
 import { habitIssues, mutations, type FieldErrors, type MutationName } from "@/lib/validate";
 import type { Db } from "./db";
 import { runUndo, type UndoStep } from "./undo";
@@ -157,12 +157,20 @@ const handlers: Handlers = {
     const [existing] = await db.select().from(s.quota)
       .where(and(eq(s.quota.userId, userId), pkg ? or(sql`lower(${s.quota.app}) = lower(${app})`, eq(s.quota.package, pkg)) : sql`lower(${s.quota.app}) = lower(${app})`));
     if (existing) {
-      if (existing.strict && hours * 60 > existing.monthlyMinutes) {
-        throw new UserError(`${existing.app}'s quota is one you came back to, so it can only go down. Keep it at ${Math.round(existing.monthlyMinutes / 60)}h or lower.`);
+      const now = minutesIn(existing, monthKey(today));
+      const raise = hours * 60 > now;
+      if (existing.strict && raise) {
+        throw new UserError(`${existing.app}'s quota is one you came back to, so it can only go down. Keep it at ${Math.round(now / 60)}h or lower.`);
       }
-      const set = { monthlyMinutes: hours * 60, ...(pkg ? { package: pkg } : {}) };
+      // Lowering counts at once. Raising waits for the 1st, or anyone could unlock an app by raising its quota.
+      const set = {
+        ...(raise
+          ? { monthlyMinutes: now, raisedMinutes: hours * 60, raisedFrom: nextMonthKey(monthKey(today)) }
+          : { monthlyMinutes: hours * 60, raisedMinutes: null, raisedFrom: null }),
+        ...(pkg ? { package: pkg } : {}),
+      };
       await db.update(s.quota).set(set).where(and(eq(s.quota.id, existing.id), eq(s.quota.userId, userId)));
-      undo({ op: "upd", table: "quota", id: existing.id, set: { monthlyMinutes: existing.monthlyMinutes, package: existing.package } });
+      undo({ op: "upd", table: "quota", id: existing.id, set: { monthlyMinutes: existing.monthlyMinutes, raisedMinutes: existing.raisedMinutes, raisedFrom: existing.raisedFrom, package: existing.package } });
       return existing.id;
     }
     // Removed once before: this time it stays.
@@ -185,7 +193,7 @@ const handlers: Handlers = {
     const usage = await db.select().from(s.quotaUsage).where(and(eq(s.quotaUsage.quotaId, id), eq(s.quotaUsage.userId, userId)));
     await db.delete(s.quota).where(and(eq(s.quota.id, id), eq(s.quota.userId, userId)));
     const [removal] = await db.insert(s.quotaRemoval)
-      .values({ userId, app: q.app, package: q.package, monthlyMinutes: q.monthlyMinutes, removedOn: today })
+      .values({ userId, app: q.app, package: q.package, monthlyMinutes: minutesIn(q, monthKey(today)), removedOn: today })
       .returning({ id: s.quotaRemoval.id });
     undo(
       { op: "del", table: "quotaRemoval", ids: [removal.id] },

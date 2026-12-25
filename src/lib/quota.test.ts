@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { formatMinutes, nextMonthPool, perDay, poolAdvice, poolForMonth, prorate } from "./quota";
 import type { Quota } from "./types";
-import { usedInMonth, usedOn } from "./quota";
+import { pendingRaise, usedInMonth, usedOn } from "./quota";
 
-const q: Quota = { id: "q", app: "X", package: null, monthlyMinutes: 600, startedOn: "2026-11-05", strict: false };
+const q: Quota = { id: "q", app: "X", package: null, monthlyMinutes: 600, startedOn: "2026-11-05", strict: false, raisedMinutes: null, raisedFrom: null };
 
 describe("pools", () => {
   it("pro-rates the first month from the day it was set up", () => {
@@ -17,6 +17,14 @@ describe("pools", () => {
     expect(nextMonthPool(q, [{ quotaId: "q", month: "2026-12", minutes: 10 }], "2026-12")).toBe(580);
     // Borrowed this month: added now.
     expect(poolForMonth(q, [{ quotaId: "q", month: "2026-12", minutes: 15 }], "2026-12")).toBe(615);
+  });
+  it("makes a raise wait for its month", () => {
+    const up = { ...q, raisedMinutes: 900, raisedFrom: "2027-01" };
+    expect(poolForMonth(up, [], "2026-12")).toBe(600);
+    expect(nextMonthPool(up, [], "2026-12")).toBe(900);
+    expect(poolForMonth(up, [], "2027-01")).toBe(900);
+    expect(pendingRaise(up, "2026-12")).toBe(900);
+    expect(pendingRaise(up, "2027-01")).toBeNull();
   });
   it("never goes below zero, and is empty before it starts", () => {
     expect(poolForMonth(q, [{ quotaId: "q", month: "2026-11", minutes: 400 }], "2026-12")).toBe(0);

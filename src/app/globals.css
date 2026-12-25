@@ -3,7 +3,8 @@
 /*
  * Keizoku: lime on charcoal. Lime only for the ring, the main action and active states.
  * The UI is built from uiarc components (src/components/arc). Their tokens (--background, --surface, --accent …) are
- * re-pointed at this palette below, so every Arc component matches. Keizoku is dark only: <html data-theme="dark">.
+ * re-pointed at this palette below, so every Arc component matches. Dark is the default; the light palette
+ * is below it. src/lib/theme.ts sets <html data-theme>.
  */
 @theme {
   --color-bg: #141414;
@@ -66,8 +67,55 @@ html:root[data-theme="dark"] {
   --font-body: "Geist Variable", system-ui, sans-serif;
 }
 
+/*
+ * Light: warm paper, charcoal ink. Lime can't be read on paper, so text, rings and icons use a deep moss
+ * (--accent), while the main button keeps its lime (--accent-fill).
+ */
+html:root {
+  --accent-fill: #c6f432;
+  --accent-fill-ink: #141414;
+}
+html:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f6f6f2;
+  --color-chalk: #1b1b19;
+  --color-stone: #5d5d56;
+  --color-dim: #74746c;
+  --background: #f6f6f2;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #ecece6;
+  --foreground: #1b1b19;
+  --text-secondary: #5d5d56;
+  --text-muted: #6f6f67;
+  --border: #dfdfd8;
+  --border-subtle: #eaeae4;
+  --border-strong: #b9b9b0;
+  --accent: #4f6b00;
+  --accent-strong: #3f5600;
+  --accent-subtle: color-mix(in oklab, #c6f432 32%, transparent);
+  --accent-foreground: #ffffff;
+  --control-on: #4f6b00;
+  --control-fill: #4f6b00;
+  --control-glyph: #ffffff;
+  --control-thumb: #ffffff;
+  --control-thumb-on: #ffffff;
+  --control-track: #cfcfc7;
+  --control-track-hover: #bfbfb6;
+  --success: #4f6b00;
+  --info: #4f6b00;
+  --warning: #1b1b19;
+  --danger: #1b1b19;
+  --shadow-resting: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-raised: 0 8px 22px rgb(0 0 0 / 0.08);
+  --shadow-floating: 0 18px 44px rgb(0 0 0 / 0.14);
+  --focus-outline: #4f6b00;
+}
+/* The animations are drawn for charcoal: their chalk lines turn to ink on paper. */
+html[data-theme="light"] .keizoku-lottie [fill="rgb(242,242,239)"] { fill: #2f2f2b; }
+html[data-theme="light"] .keizoku-lottie [stroke="rgb(242,242,239)"] { stroke: #2f2f2b; }
+
 html {
-  color-scheme: dark;
   background: var(--color-bg);
 }
 body {

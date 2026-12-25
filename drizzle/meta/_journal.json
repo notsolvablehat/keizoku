@@ -43,6 +43,13 @@
       "when": 1797929970339,
       "tag": "0005_missed_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798176705096,
+      "tag": "0006_quota_raise",
+      "breakpoints": true
     }
   ]
 }

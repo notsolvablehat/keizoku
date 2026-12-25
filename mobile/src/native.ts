@@ -5,6 +5,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { StatusBar, Style } from "@capacitor/status-bar";
 import type { NavigateFunction } from "react-router";
+import { onTheme, resolvedTheme } from "@/lib/theme";
 import { takeLockRoute } from "./usage";
 import { APP_HOME } from "@/lib/site";
 
@@ -15,7 +16,7 @@ const TABS = ["/history", "/quotas", "/habits"];
 
 /**
  * Native behaviour on Android: the back button closes an open sheet first, then walks back through the
- * app (and leaves it from Today or the intro); the status bar matches the charcoal background; tapping a
+ * app (and leaves it from Today or the intro); the status bar matches the theme; tapping a
  * reminder opens Today; the splash screen hides once the first screen is drawn. Nothing in a browser.
  */
 export async function setupNative(navigate: NavigateFunction) {
@@ -34,8 +35,14 @@ export async function setupNative(navigate: NavigateFunction) {
     else if (window.history.length > 1) void navigate(-1);
     else void navigate(APP_HOME, { replace: true });
   });
-  void StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined);
-  void StatusBar.setBackgroundColor({ color: "#141414" }).catch(() => undefined);
+  // Style.Dark means light icons, for a dark page.
+  const paintBar = () => {
+    const light = resolvedTheme() === "light";
+    void StatusBar.setStyle({ style: light ? Style.Light : Style.Dark }).catch(() => undefined);
+    void StatusBar.setBackgroundColor({ color: light ? "#f6f6f2" : "#141414" }).catch(() => undefined);
+  };
+  paintBar();
+  onTheme(paintBar);
   await LocalNotifications.addListener("localNotificationActionPerformed", ({ notification }) => {
     const route = (notification.extra as { route?: string } | undefined)?.route;
     if (route) void navigate(route);

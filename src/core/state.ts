@@ -33,7 +33,7 @@ export async function loadState(db: Db, user: { id: string; name: string; email:
       .from(s.focusSession)
       .where(and(eq(s.focusSession.userId, user.id), gte(s.focusSession.date, `${prevMonthKey(month)}-01`))),
     db
-      .select({ id: s.quota.id, app: s.quota.app, package: s.quota.package, monthlyMinutes: s.quota.monthlyMinutes, startedOn: s.quota.startedOn, strict: s.quota.strict })
+      .select({ id: s.quota.id, app: s.quota.app, package: s.quota.package, monthlyMinutes: s.quota.monthlyMinutes, startedOn: s.quota.startedOn, strict: s.quota.strict, raisedMinutes: s.quota.raisedMinutes, raisedFrom: s.quota.raisedFrom })
       .from(s.quota)
       .where(eq(s.quota.userId, user.id))
       .orderBy(asc(s.quota.createdAt)),

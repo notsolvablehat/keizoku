@@ -7,6 +7,7 @@ import { LOCAL_USER_ID } from "@/core/db";
 import { backupSummary, exportData, type KeizokuBackup } from "@/core/transfer";
 import { APP_HOME } from "@/lib/site";
 import { signOut } from "../auth-client";
+import { BIG_REQUEST_MS } from "@/lib/timed-fetch";
 import { api } from "../data/remote";
 import { localDb } from "../db/local";
 import { update, useApp } from "../state";
@@ -29,7 +30,7 @@ export function UploadScreen() {
   const upload = async (backup: KeizokuBackup, replace: boolean) => {
     setStep({ kind: "working" });
     try {
-      const res = await api("/api/m/import", { method: "POST", body: JSON.stringify({ backup, replace }) });
+      const res = await api("/api/m/import", { method: "POST", body: JSON.stringify({ backup, replace }) }, BIG_REQUEST_MS);
       const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
       if (res.ok && json?.ok) return setStep({ kind: "done", backup });
       if (res.status === 400 && !replace && json?.error?.includes("already has data")) return setStep({ kind: "has-data", backup });

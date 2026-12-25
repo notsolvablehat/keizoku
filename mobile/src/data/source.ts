@@ -1,6 +1,7 @@
 import { LOCAL_USER_ID } from "@/core/db";
 import { applyUndo, runMutation, type MutationResult } from "@/core/mutations";
 import { loadState } from "@/core/state";
+import { SLOW } from "@/lib/timed-fetch";
 import type { UndoStep } from "@/core/undo";
 import type { AppState } from "@/lib/types";
 import type { MutationName } from "@/lib/validate";
@@ -76,10 +77,13 @@ async function runRemote(name: string, input: unknown): Promise<MutationResult> 
   try {
     const res = await api(`/api/m/${name}`, { method: "POST", body: JSON.stringify(input ?? null) });
     if (res.status === 401) return { ok: false, error: EXPIRED };
-    return ((await res.json().catch(() => null)) as MutationResult | null) ?? { ok: false, error: FAILED };
+    return ((await res.json().catch((e: Error) => {
+      if (e?.message === SLOW) throw e;
+      return null;
+    })) as MutationResult | null) ?? { ok: false, error: FAILED };
   } catch (err) {
     const message = (err as Error)?.message;
-    return { ok: false, error: message === OFFLINE || message === UNREACHABLE ? message : FAILED };
+    return { ok: false, error: message === OFFLINE || message === UNREACHABLE || message === SLOW ? message : FAILED };
   }
 }
 

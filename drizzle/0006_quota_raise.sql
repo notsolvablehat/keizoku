@@ -1,0 +1,3 @@
+ALTER TABLE "quota" ADD COLUMN "raised_minutes" integer;--> statement-breakpoint
+ALTER TABLE "quota" ADD COLUMN "raised_from" text;--> statement-breakpoint
+ALTER TABLE "quota" ADD CONSTRAINT "quota_raise_valid" CHECK (("quota"."raised_minutes" is null) = ("quota"."raised_from" is null) and ("quota"."raised_minutes" is null or ("quota"."raised_minutes" between 60 and 5940 and "quota"."raised_from" ~ '^[0-9]{4}-(0[1-9]|1[0-2])$')));

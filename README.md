@@ -97,4 +97,4 @@ public/lottie/           the nine animations (source: ../lottie-files/keizoku, b
 - A day is **kept** when every anchor scheduled that day has at least its minimum. Days with nothing scheduled don't break or add to a streak. Today only breaks nothing until it's over.
 - Habits are archived, never deleted, so history stays true. `startedOn` / `archivedOn` bound the days a habit counts.
 - Five anchors is a soft limit (a sheet asks first), twelve is the hard one.
-- Quotas: the first month is pro-rated; borrowing X minutes costs 2X from next month. Counting and locking need the Android plugin (V2), so V1 only stores the pools.
+- Quotas: the first month is pro-rated; borrowing X minutes costs 2X from next month. Raising a quota starts on the 1st of the next month. Counting and locking happen in the Android app.

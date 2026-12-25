@@ -198,6 +198,9 @@ export const quota = pgTable(
     monthlyMinutes: integer().notNull(),
     /** Set when this app's quota was removed before: this one can't be removed or raised, only lowered. */
     strict: boolean().notNull().default(false),
+    /** A raise that waits for the month it starts (YYYY-MM), so raising can't unlock an app this month. */
+    raisedMinutes: integer(),
+    raisedFrom: text(),
     startedOn: date({ mode: "string" }).notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -208,6 +211,7 @@ export const quota = pgTable(
     unique("quota_id_user_uq").on(t.id, t.userId),
     check("quota_app_len", sql`char_length(${t.app}) between 1 and 40`),
     check("quota_minutes_range", sql`${t.monthlyMinutes} between 60 and 5940`),
+    check("quota_raise_valid", sql`(${t.raisedMinutes} is null) = (${t.raisedFrom} is null) and (${t.raisedMinutes} is null or (${t.raisedMinutes} between 60 and 5940 and ${t.raisedFrom} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'))`),
   ],
 );
 

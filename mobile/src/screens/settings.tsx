@@ -4,6 +4,8 @@ import { useNavigate } from "react-router";
 import { Alert } from "@/components/arc/alert/alert";
 import { BottomSheet } from "@/components/arc/bottom-sheet/bottom-sheet";
 import { Button } from "@/components/arc/button/button";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
+import { setTheme, useTheme, type Theme } from "@/lib/theme";
 import { PasswordField } from "@/components/arc/password-field/password-field";
 import { deleteAccount } from "../auth-client";
 import { verify } from "../lock";
@@ -22,6 +24,7 @@ export function SettingsScreen() {
   const { notify, lock } = useSettings();
   const [note, setNote] = useState<{ tone: "info" | "warning"; text: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const theme = useTheme();
   const local = mode === "local";
 
   const setMain = async (on: boolean) => {
@@ -48,6 +51,17 @@ export function SettingsScreen() {
   return (
     <Screen title="Settings" subtitle={local ? "Your habits are kept on this phone." : user ? `Signed in as ${user.email}` : undefined} back={-1}>
       {note && <Alert tone={note.tone} title={note.text} />}
+      <Section title="Appearance">
+        <div className="py-3">
+          <SegmentedControl
+            label="Theme"
+            fullWidth
+            value={theme}
+            onValueChange={(v) => setTheme(v as Theme)}
+            options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }, { value: "system", label: "System" }]}
+          />
+        </div>
+      </Section>
       <Section title="Reminders">
         <SwitchRow title="Reminders" detail="Planned on this phone. Nothing is sent to a server." checked={notify.on} onChange={(v) => void setMain(v)} />
         <SwitchRow

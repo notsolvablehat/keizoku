@@ -18,7 +18,7 @@ This isn't the Next.js in older training data: `proxy.ts` replaces middleware, `
 
 All UI is built from **uiarc** components (shadcn registry `@uiarc`, copied into `src/components/arc`, owned code). Don't hand-roll a control uiarc has; check `https://uiarc.dev/r/registry.json` first and read the copied source for props (they differ from shadcn). Icons are **Lucide** (`lucide-react`), the set uiarc draws. Keizoku's own pieces with no uiarc match: the hour `WheelPicker` (moved with uiarc's motion springs), `AppGlyph`, `SproutMark`, the Lottie player.
 
-Palette: lime on charcoal, dark only (`<html data-theme="dark">`). `globals.css` re-points uiarc's tokens (`--background`, `--surface`, `--surface-muted`, `--foreground`, `--text-secondary`, `--accent` = lime, `--control-on` …) at it; style screens with those (`text-(--text-secondary)`, `bg-(--surface)`). Lime only for the ring, the main action (`<Button variant="accent">`, one per screen) and active states. No red: `--danger`/`--warning` are chalk, so errors read as chalk + icon + words. Geist font. Touch targets ≥ 44px. Tailwind utilities lose to uiarc's CSS-module rules: use the `!` suffix to override.
+Palette: lime on charcoal by default, plus a light theme (`<html data-theme="light">`; `src/lib/theme.ts`, saved per device). On light, `--accent` is a dark moss for text and rings, and the main button uses `--accent-fill` (lime): never put lime text on paper. `globals.css` re-points uiarc's tokens (`--background`, `--surface`, `--surface-muted`, `--foreground`, `--text-secondary`, `--accent` = lime, `--control-on` …) at it; style screens with those (`text-(--text-secondary)`, `bg-(--surface)`). Lime only for the ring, the main action (`<Button variant="accent">`, one per screen) and active states. No red: `--danger`/`--warning` are chalk, so errors read as chalk + icon + words. Geist font. Touch targets ≥ 44px. Tailwind utilities lose to uiarc's CSS-module rules: use the `!` suffix to override.
 
 ### uiarc local changes (re-apply if a component is re-installed)
 - `dialog`, `bottom-sheet`, `card`: `render={<motion.div/>}` → `asChild` + `<motion.div>` child (Radix 1.x has no `render`). `tooltip`: Trigger gets `asChild`.
@@ -55,3 +55,10 @@ A new write: add its zod schema to `mutations` in `src/lib/validate.ts` and its 
 
 Plain and friendly. Never "anchor" in anything a person reads (say habit); "easy day" for a Life-happened day; "tiny version" or "minimum" for the small one.
 No " · " separators in text people read: write it out ("20 minutes of a book, or 2 pages", "5 habits and 4 app limits").
+
+## Rules added later
+
+- Quotas: lowering counts at once; raising waits for the 1st (`raisedMinutes`/`raisedFrom`, read through `minutesIn()`), so it can't unlock an app. A quota for an app whose quota was removed before is `strict`: it can't be removed or raised.
+- Check-ins have three kinds: `full`, `min`, `missed`. Only the first two count as done (`checkOf`); `statusOf` returns all three.
+- What the phone counts goes to the account when signed in. If you change what quotas read or save, update `/privacy` and the texts on the Quotas screen in the same change.
+- Every request has a time limit (`src/lib/timed-fetch.ts`). Vercel runs in `sin1` (`vercel.json`), next to the Neon database.

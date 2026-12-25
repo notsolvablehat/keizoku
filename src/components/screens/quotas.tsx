@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useAppState, useMutate } from "@/data/client";
 import { COUNTS_APPS, useQuotaLock, useUsageAccess } from "@/data/device";
 import { daysInMonth, firstOfNextMonth, monthKey } from "@/lib/dates";
-import { BORROW_RATE, BORROW_STEP, formatMinutes, perDay, poolForMonth, usedInMonth, usedOn } from "@/lib/quota";
+import { BORROW_RATE, BORROW_STEP, formatMinutes, pendingRaise, perDay, poolForMonth, usedInMonth, usedOn } from "@/lib/quota";
 import { Alert } from "../arc/alert/alert";
 import { Button } from "../arc/button/button";
 import { Card } from "../arc/card/card";
@@ -43,7 +43,7 @@ export function QuotasScreen() {
 
       {COUNTS_APPS && access === "off" && data.quotas.length > 0 && (
         <Alert tone="warning" title="Let Keizoku count">
-          <span className="block">Android asks you to allow &ldquo;Usage access&rdquo; once. Keizoku only reads how long each app was open, and it stays on this phone.</span>
+          <span className="block">Android asks you to allow &ldquo;Usage access&rdquo; once. Keizoku only saves how long the apps you gave a quota were open. That&rsquo;s kept with your habits: on this phone, or in your account if you&rsquo;re signed in.</span>
           <Button variant="accent" size="sm" onClick={open} className="mt-2.5">Turn on usage access</Button>
         </Alert>
       )}
@@ -66,6 +66,7 @@ export function QuotasScreen() {
         const used = usedInMonth(data.usage, q.id, month);
         const left = Math.max(0, pool - used);
         const counting = !!q.package;
+        const raise = pendingRaise(q, month);
         return (
           <Card
             key={q.id}
@@ -86,6 +87,9 @@ export function QuotasScreen() {
               </span>
             }
           >
+            {raise && (
+              <p className="mt-2 text-[13px] text-(--text-secondary)">Goes up to {formatMinutes(raise)} on {firstOfNextMonth(data.today)}.</p>
+            )}
             {counting ? (
               <Progress value={used} max={Math.max(pool, 1)} className="mt-3" />
             ) : COUNTS_APPS ? (
@@ -110,7 +114,7 @@ export function QuotasScreen() {
           <ul className="flex list-disc flex-col gap-1.5 pl-5">
             <li>It only hears about the apps you gave a quota. Nothing else.</li>
             <li>It can&rsquo;t see or read what&rsquo;s on your screen.</li>
-            <li>Nothing it notices leaves your phone.</li>
+            <li>What it notices isn&rsquo;t saved or sent anywhere.</li>
           </ul>
           <p>On the next screen, tap <span className="text-(--foreground)">Keizoku quota lock</span> (it may be under &ldquo;Installed apps&rdquo;) and switch it on.</p>
           <Button variant="accent" size="lg" onClick={() => { setExplain(false); lock.open(); }}>Open Android settings</Button>
