@@ -113,10 +113,10 @@ function QuotaFlow({ quotas, today, preset, presetPackage, existing, removals, l
 
   if (!app) {
     return (
-      <main className="pt-safe flex min-h-dvh flex-col gap-4 px-5 pb-8">
+      <main className="pt-safe flex min-h-dvh flex-col gap-4 px-5 md:mx-auto md:max-w-3xl pb-8">
         <Header onBack={() => router.push("/quotas")} title="Pick an app" />
         <PixelArt name="hours" loop className="mx-auto size-36" />
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 md:grid md:grid-cols-2">
           {KNOWN_APPS.map((a) => {
             const has = taken.some((t) => t.toLowerCase() === a.toLowerCase());
             return (
@@ -148,7 +148,7 @@ function QuotaFlow({ quotas, today, preset, presetPackage, existing, removals, l
   }
 
   return (
-    <main className="pt-safe flex min-h-dvh flex-col gap-[18px] px-5 pb-[calc(28px+env(safe-area-inset-bottom))]">
+    <main className="pt-safe flex min-h-dvh flex-col gap-[18px] px-5 md:mx-auto md:min-h-0 md:max-w-xl md:pt-12 pb-[calc(28px+env(safe-area-inset-bottom))]">
       <Header onBack={() => (preset ? router.push("/quotas") : setApp(null))} title="Set a budget" />
       <div className="flex items-center gap-3">
         {icon ? <PhoneIcon icon={icon} className="size-11 rounded-xl" /> : <AppGlyph app={app} size={44} />}
@@ -254,7 +254,7 @@ function PhoneAppPicker({ title, quotas, allowPackage, onBack, onPick }: {
     a.package !== allowPackage && quotas.some((q) => q.package === a.package || q.app.toLowerCase() === a.name.toLowerCase());
 
   return (
-    <main className="pt-safe flex min-h-dvh flex-col gap-3 px-5 pb-8">
+    <main className="pt-safe flex min-h-dvh flex-col gap-3 px-5 md:mx-auto md:max-w-3xl pb-8">
       <Header onBack={onBack} title={title} />
       <Input
         label="Search your apps"
@@ -268,7 +268,7 @@ function PhoneAppPicker({ title, quotas, allowPackage, onBack, onPick }: {
       ) : shown.length === 0 ? (
         <p className="py-8 text-center text-sm text-(--text-secondary)">No app called &ldquo;{query}&rdquo; on this phone.</p>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-1 md:grid md:grid-cols-2">
           {shown.map((a) => {
             const has = hasQuota(a);
             return (

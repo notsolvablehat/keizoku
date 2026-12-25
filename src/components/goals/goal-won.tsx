@@ -15,7 +15,7 @@ export function GoalWon({ won, onUndo }: { won: Won; /** Takes a mistaken tap ba
     return () => clearTimeout(t);
   }, []);
   return (
-    <main className="pt-safe relative flex min-h-dvh flex-col px-5 pb-[calc(28px+env(safe-area-inset-bottom))]">
+    <main className="pt-safe relative flex min-h-dvh flex-col px-5 md:mx-auto md:max-w-xl pb-[calc(28px+env(safe-area-inset-bottom))]">
       <PixelArt name="confetti" className="pointer-events-none absolute inset-x-0 top-10 mx-auto aspect-square w-full" />
       <div className="relative z-10 flex h-11 justify-end">
         {onUndo && !late && <Button variant="ghost" className="!-mr-2" onClick={onUndo}>Undo</Button>}

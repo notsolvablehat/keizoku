@@ -63,6 +63,7 @@ export function QuotasScreen() {
         </Alert>
       )}
 
+      <div className="contents md:grid md:grid-cols-2 md:items-start md:gap-6 md:py-2">
       {data.quotas.map((q) => {
         const pool = poolForMonth(q, data.borrows, month);
         const used = usedInMonth(data.usage, q.id, month);
@@ -107,8 +108,9 @@ export function QuotasScreen() {
           </div>
         );
       })}
+      </div>
 
-      <Button variant="secondary" size="lg" onClick={() => router.push("/quotas/new")}>
+      <Button variant="secondary" size="lg" className="md:self-start" onClick={() => router.push("/quotas/new")}>
         <Plus size={18} aria-hidden="true" />Add an app
       </Button>
 

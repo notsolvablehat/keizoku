@@ -33,6 +33,8 @@ Palette: lime on charcoal by default, plus a light theme (`<html data-theme="lig
 
 ## Shared screens
 
+Widths (`app-shell.tsx`): phones get one column and the floating dock; from `md` the page is up to 64rem wide and cards sit side by side; from `lg` the dock is a sidebar. Wrappers that only exist for wide screens are `contents md:grid …`, so phones keep their plain column.
+
 Every screen in `src/components/screens/` runs on the website (Next.js) and in the app (Vite + react-router). So screens:
 - import `next/link` and `next/navigation` only for `Link`, `useRouter` (push/replace/back/refresh), `usePathname`, `useSearchParams` — the app shims exactly these;
 - read data only through `@/data/client` and write through `useMutate().run(name, input)`;

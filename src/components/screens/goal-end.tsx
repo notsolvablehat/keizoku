@@ -71,7 +71,7 @@ export function GoalEndScreen({ goalId }: { goalId?: string | null }) {
   };
 
   return (
-    <main className="pt-safe flex min-h-dvh flex-col gap-6 px-5 pb-[calc(28px+env(safe-area-inset-bottom))]">
+    <main className="pt-safe flex min-h-dvh flex-col gap-6 px-5 md:mx-auto md:min-h-0 md:max-w-xl md:pt-12 pb-[calc(28px+env(safe-area-inset-bottom))]">
       <Button variant="ghost" className="!-mr-2 !self-end" onClick={() => router.replace("/today")}>Decide later</Button>
       <div className="flex flex-col gap-2">
         <p className="text-[15px] text-(--text-secondary)">{timeUp(goal)}</p>

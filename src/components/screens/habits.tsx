@@ -66,6 +66,7 @@ export function HabitsScreen() {
           onSignOut={menu.onSignOut}
         />
       </div>
+      <div className="md:w-80">
       <SegmentedControl
         label="Show"
         fullWidth
@@ -73,11 +74,13 @@ export function HabitsScreen() {
         onValueChange={(v) => router.replace(v === "goals" ? "/habits?tab=goals" : "/habits")}
         options={[{ value: "habits", label: "Habits" }, { value: "goals", label: "Goals" }]}
       />
+      </div>
 
       {tab === "goals" ? (
         <GoalsTab data={data} onAdd={() => setAdding(true)} />
       ) : (
         <>
+          <div className="contents md:block md:columns-2 md:gap-10 md:[&>*]:mb-4 md:[&>*]:break-inside-avoid">
           {groups.map(({ goal, items }) => (
             <section key={goal.id} aria-label={goal.name}>
               <button type="button" onClick={() => router.push(`/goals?id=${goal.id}`)} className="flex min-h-11 w-full items-center gap-2.5 rounded-lg text-left active:bg-(--surface-muted)">
@@ -89,11 +92,12 @@ export function HabitsScreen() {
               <ul className="ml-2 border-l-2 border-(--border) pl-5">{items.map(({ habit }) => <HabitLine key={habit.id} habit={habit} onEdit={edit} />)}</ul>
             </section>
           ))}
-          <section aria-label={groups.length ? "No goal" : "Habits"}>
+          <section aria-label={groups.length ? "No goal" : "Habits"} className={groups.length ? "" : "md:[column-span:all]"}>
             {groups.length > 0 && <h2 className="pt-1 pb-1 text-[16px] font-semibold">No goal</h2>}
-            <ul>{rest.map(({ habit }) => <HabitLine key={habit.id} habit={habit} onEdit={edit} />)}</ul>
+            <ul className={groups.length ? "" : "md:grid md:grid-cols-2 md:gap-x-10"}>{rest.map(({ habit }) => <HabitLine key={habit.id} habit={habit} onEdit={edit} />)}</ul>
           </section>
-          <div className="flex gap-2">
+          </div>
+          <div className="flex gap-2 md:max-w-md">
             <Button variant="secondary" size="lg" className="flex-1" onClick={() => router.push("/habits/new")}>
               <Plus size={18} aria-hidden="true" />Add a habit
             </Button>
@@ -158,7 +162,7 @@ function GoalsTab({ data, onAdd }: { data: AppState; onAdd: () => void }) {
         />
       )}
       {open.length > 0 && (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-3 md:grid md:grid-cols-2 md:gap-4">
           {open.map((g) => {
             const p = goalProgress(g, data.habits, idx, data.today);
             return (
@@ -179,11 +183,11 @@ function GoalsTab({ data, onAdd }: { data: AppState; onAdd: () => void }) {
           })}
         </ul>
       )}
-      {open.length > 0 && <Button variant="secondary" size="lg" onClick={onAdd}><Plus size={18} aria-hidden="true" />Add a goal</Button>}
+      {open.length > 0 && <Button variant="secondary" size="lg" className="md:self-start" onClick={onAdd}><Plus size={18} aria-hidden="true" />Add a goal</Button>}
       {finished.length > 0 && (
         <section aria-label="Finished goals" className="flex flex-col gap-1 pt-2">
           <h2 className="text-[13px] font-medium text-(--text-secondary)">Finished</h2>
-          <ul>
+          <ul className="md:grid md:grid-cols-2 md:gap-x-10">
             {finished.map((g) => (
               <li key={g.id} className="flex min-h-11 items-center gap-3">
                 <Check size={18} strokeWidth={2.6} className="flex-none text-(--accent)" aria-hidden="true" />

@@ -8,12 +8,15 @@ import { Skeleton } from "./arc/skeleton/skeleton";
 import { Dock } from "./dock";
 import { GoalQuestion } from "./goals/goal-question";
 
-/** Every signed-in screen: a phone-width column with the floating dock. */
+/**
+ * Every signed-in screen. Phones: one column with the floating dock. Tablets (md): the full width, up to 64rem, and the
+ * screens put their cards side by side. Computers (lg): the dock becomes a sidebar.
+ */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { data } = useAppState();
   return (
-    <div className="mx-auto min-h-dvh max-w-md">
-      {children}
+    <div className="mx-auto min-h-dvh max-w-md md:max-w-none lg:pl-60">
+      <div className="md:mx-auto md:max-w-5xl md:px-5 lg:px-8">{children}</div>
       <GoalQuestion />
       <Dock anchors={data ? ownHabits(data.habits).length : 0} quotas={data?.quotas.length ?? 0} />
     </div>

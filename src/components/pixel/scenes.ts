@@ -32,8 +32,8 @@ export type Plot = {
   size?: number;
 };
 
-export const gardenScene = ({ n, soil = 15, reach = 0.66, bare = false, size = 3 }: Plot) => (s: Garden): Scene => ({
-  size: () => size,
+export const gardenScene = ({ n, soil = 15, reach = 0.66, bare = false, size }: Plot) => (s: Garden): Scene => ({
+  size: (width) => size ?? (width > 640 ? 4 : 3),
   state: s,
   still: 1,
   paint(p, t) {

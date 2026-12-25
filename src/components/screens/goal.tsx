@@ -80,6 +80,8 @@ export function GoalScreen({ goalId, from }: { goalId?: string | null; from?: st
         <Button variant="ghost" onClick={() => setSheet("edit")}><Pencil size={16} aria-hidden="true" />Edit</Button>
       </div>
 
+      <div className="contents md:grid md:grid-cols-2 md:items-start md:gap-12">
+      <div className="contents md:flex md:flex-col md:gap-5">
       <div className="flex flex-col gap-1.5">
         <h1 className="text-[30px] leading-tight font-bold tracking-tight text-balance break-words">{goal.name}</h1>
         <p className="text-[15px] text-(--text-secondary)">
@@ -101,6 +103,7 @@ export function GoalScreen({ goalId, from }: { goalId?: string | null; from?: st
           : <>You showed up on <strong>{progress.shown} of {progress.asked} {progress.asked === 1 ? "day" : "days"}</strong>. {progress.daily ? "Each leaf is a day." : "Each leaf is a week: the bigger it is, the more days you did."}</>}
       </p>
 
+      </div>
       <section aria-label="Habits for this goal" className="flex flex-col gap-2">
         {now.length > 0 && <h2 className="text-[13px] font-medium text-(--text-secondary)">Today, for this goal</h2>}
         {now.length > 0 && (
@@ -115,8 +118,9 @@ export function GoalScreen({ goalId, from }: { goalId?: string | null; from?: st
         {habits.length === 0 && <p className="text-[15px] text-(--text-secondary)">No habits yet. Add the small thing that gets you there.</p>}
         <Button variant="ghost" className="!self-start !-ml-2" onClick={() => setSheet("add")}><Plus size={18} aria-hidden="true" />Add a habit to this goal</Button>
       </section>
+      </div>
 
-      <div className="mt-auto flex gap-2 pt-3">
+      <div className="mt-auto flex gap-2 pt-3 md:mt-4 md:max-w-md">
         <Button variant="secondary" size="lg" className="flex-1" onClick={() => setSheet("date")}>Change the date</Button>
         <Button variant="secondary" size="lg" className="flex-1" onClick={() => (waiting ? router.push(`/goals/end?id=${goal.id}`) : void close("reached"))}>
           {waiting ? "Did you get there?" : "I got there"}

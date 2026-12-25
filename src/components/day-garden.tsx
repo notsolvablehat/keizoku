@@ -28,7 +28,7 @@ export function DayGarden({ plants, easy }: { plants: { id: string; kind: CheckK
   const make = useMemo(() => gardenScene({ n: total }), [total]);
   const seeds = Object.fromEntries(plants.map((_, i) => [`g${i}`, 0]));
   return (
-    <div role="img" aria-label={`${done} of ${total} habits done today${easy ? ", easy day" : ""}`} className="relative -mx-5 h-[204px] flex-none overflow-hidden bg-[#141414] sm:mx-0 sm:rounded-2xl">
+    <div role="img" aria-label={`${done} of ${total} habits done today${easy ? ", easy day" : ""}`} className="relative -mx-5 h-[204px] flex-none md:h-[280px] overflow-hidden bg-[#141414] sm:mx-0 sm:rounded-2xl">
       <PixelScene key={plants.map((x) => x.id).join()} make={make} to={to} from={seeds} />
       <div className="absolute inset-x-5 bottom-2 flex items-baseline justify-between text-[15px] text-[#f2f2ef]" aria-hidden="true">
         <span><strong className="font-bold tabular-nums">{done} of {total}</strong> done today</span>

@@ -135,21 +135,22 @@ function Focus({ habit, today, minutesToday }: { habit: Habit; today: string; mi
         <span className="text-[15px] font-semibold text-(--text-secondary)">Focusing on <span className="text-(--foreground)">{habit.name}</span></span>
         <span className="w-11" />
       </div>
-      <div className="flex flex-1 flex-col items-center gap-5 px-6 pt-4">
-        <Badge pill size="lg" tone={done ? "success" : "neutral"}>{done ? "Session complete" : paused ? "Paused" : "25-minute session"}</Badge>
+      <div className="flex flex-1 flex-col items-center gap-5 px-6 pt-4 md:grid md:flex-none md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-12 md:pt-10">
         {done ? (
-          <PixelArt name="bloom" className="size-56" label="A sprout grows" />
+          <PixelArt name="bloom" className="size-56 md:mx-auto md:size-96" label="A sprout grows" />
         ) : (
-          <>
-            <div className="relative -mx-6 h-[230px] w-[calc(100%+48px)] overflow-hidden" role="img" aria-label="A plant that grows until the session ends">
+            <div className="relative -mx-6 h-[230px] w-[calc(100%+48px)] overflow-hidden md:mx-0 md:h-[440px] md:w-full md:rounded-2xl" role="img" aria-label="A plant that grows until the session ends">
               <PixelScene make={plot} to={{ ...skyAt(hour), rain: paused ? 1 : 0, joy: 0, g0: 0.08 + 0.92 * (elapsed / LENGTH) }} from={{ g0: 0 }} />
             </div>
+        )}
+        <div className="contents md:flex md:flex-col md:items-center md:gap-6">
+          <Badge pill className="order-first" size="lg" tone={done ? "success" : "neutral"}>{done ? "Session complete" : paused ? "Paused" : "25-minute session"}</Badge>
+          {!done && (
             <span className="flex flex-col items-center gap-1" role="timer" aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds left`}>
               <span className="text-6xl font-bold tracking-tighter tabular-nums">{clock}</span>
               <span className="text-sm text-(--text-secondary)">left of 25:00</span>
             </span>
-          </>
-        )}
+          )}
         <div className="w-full">
           <Progress
             value={Math.min(loggedToday, target)}
@@ -175,6 +176,7 @@ function Focus({ habit, today, minutesToday }: { habit: Habit; today: string; mi
               <Button variant="secondary" size="lg" onClick={endEarly}>End early and keep {Math.floor(elapsed / 60)} min</Button>
             </>
           )}
+        </div>
         </div>
       </div>
     </main>

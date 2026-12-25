@@ -127,6 +127,7 @@ export function TodayScreen() {
         </button>
       ))}
 
+      <div className="contents md:block md:columns-2 md:gap-4 md:[&>*]:mb-4 md:[&>*]:break-inside-avoid">
       {/* One card per goal, nearest date first, then everything without an end date. No goals: one plain list. */}
       {groups.map(({ goal, items }) => (
         <section key={goal.id} aria-label={goal.name} className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface)">
@@ -152,10 +153,11 @@ export function TodayScreen() {
         </section>
       )}
       {groups.length === 0 && list.length > 0 && (
-        <ul className="flex flex-col gap-2" aria-label="Today's habits">
+        <ul className="flex flex-col gap-2 md:grid md:grid-cols-2 md:[column-span:all]" aria-label="Today's habits">
           {list.map((r) => checklist.row(r))}
         </ul>
       )}
+      </div>
 
       {total > 0 && done === total ? (
         <Alert tone="success" title="All done.">

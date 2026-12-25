@@ -105,7 +105,7 @@ function HabitForm({ habit, others, data, startGoal }: { habit?: Habit; others: 
   };
 
   return (
-    <main className="pt-safe flex min-h-dvh flex-col pb-[calc(28px+env(safe-area-inset-bottom))]">
+    <main className="pt-safe flex min-h-dvh flex-col md:min-h-0 pb-[calc(28px+env(safe-area-inset-bottom))]">
       <div className="flex items-center justify-between px-3 pb-1">
         <Button variant="ghost" aria-label="Close" onClick={() => router.push(back)} className="!size-11 !p-0">
           <X size={22} aria-hidden="true" />
@@ -121,7 +121,8 @@ function HabitForm({ habit, others, data, startGoal }: { habit?: Habit; others: 
         )}
       </div>
 
-      <form className="flex flex-1 flex-col gap-5 px-5 pt-3" onSubmit={(e) => { e.preventDefault(); void save(); }} noValidate>
+      <form className="flex flex-1 flex-col gap-5 px-5 pt-3 md:grid md:grid-cols-2 md:items-start md:gap-x-12 md:pt-6" onSubmit={(e) => { e.preventDefault(); void save(); }} noValidate>
+        <div className="contents md:flex md:flex-col md:gap-5">
         <Input
           label="Habit"
           value={name}
@@ -159,6 +160,8 @@ function HabitForm({ habit, others, data, startGoal }: { habit?: Habit; others: 
           error={err("min")}
           description="Small enough for your worst day."
         />
+        </div>
+        <div className="contents md:flex md:flex-col md:gap-5">
 
         <div className="flex flex-col gap-2">
           <span className="flex items-center gap-0.5 text-sm font-medium">
@@ -212,6 +215,7 @@ function HabitForm({ habit, others, data, startGoal }: { habit?: Habit; others: 
               className="self-center"
             />
           )}
+        </div>
         </div>
       </form>
 

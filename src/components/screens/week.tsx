@@ -72,8 +72,10 @@ export function WeekScreen() {
         )}
       </div>
 
+      <div className="contents md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:items-start md:gap-10">
+      <div className="contents md:flex md:flex-col md:gap-4">
       <section aria-label="Habits by day" className="rounded-(--radius-panel) border border-(--border) bg-(--surface) px-3 pt-3 pb-2">
-        <div className="grid grid-cols-[minmax(0,1fr)_repeat(7,2rem)] items-center gap-x-1 gap-y-2.5">
+        <div className="grid grid-cols-[minmax(0,1fr)_repeat(7,2rem)] items-center lg:grid-cols-[minmax(0,1fr)_repeat(7,3rem)] gap-x-1 gap-y-2.5">
           <span />
           {days.map((d, i) => (
             <button
@@ -97,8 +99,10 @@ export function WeekScreen() {
       </section>
 
       <Legend />
+      </div>
 
       <DayList day={day} today={data.today} habits={habits} status={(h) => statusOf(idx, h.id, day)} />
+      </div>
     </main>
   );
 }

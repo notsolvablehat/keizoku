@@ -129,6 +129,10 @@ input::placeholder {
 .pb-dock {
   padding-bottom: calc(120px + env(safe-area-inset-bottom));
 }
+@media (min-width: 64rem) {
+  /* The dock is a sidebar here, so nothing floats over the page. */
+  .pb-dock { padding-bottom: 48px; }
+}
 .pt-safe {
   /* The phone's status bar plus breathing room, so nothing sits right under the clock. */
   padding-top: max(28px, calc(env(safe-area-inset-top) + 20px));
@@ -151,6 +155,7 @@ input::placeholder {
 .keizoku-toasts {
   bottom: calc(100px + env(safe-area-inset-bottom)) !important;
 }
+@media (min-width: 64rem) { .keizoku-toasts { bottom: 28px !important; } }
 
 /* Reading pages: privacy, terms, contact, delete account (components/legal/legal-page.tsx). */
 .legal-prose { font-size: 16px; line-height: 1.65; color: var(--text-secondary); }

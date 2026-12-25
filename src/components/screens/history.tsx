@@ -47,6 +47,7 @@ export function HistoryScreen() {
         <h1 className="mt-0.5 text-[30px] font-bold tracking-tight">History</h1>
       </div>
 
+      <div className="contents md:grid md:grid-cols-2 md:items-start md:gap-4">
       <Card
         title="Current streak"
         description={`Best: ${best} ${best === 1 ? "day" : "days"}${since ? `. Never missed twice since ${shortDay(since)}` : ""}`}
@@ -105,10 +106,11 @@ export function HistoryScreen() {
         locale="en-GB"
       />
       </div>
+      </div>
 
       {tallies.length > 0 && (
-        <section aria-label="By habit" className="flex flex-col gap-3">
-          <div className="text-[13px] text-(--text-secondary)">By habit, last 30 days</div>
+        <section aria-label="By habit" className="flex flex-col gap-3 md:grid md:grid-cols-2 md:gap-x-10 md:gap-y-4">
+          <div className="text-[13px] text-(--text-secondary) md:col-span-2">By habit, last 30 days</div>
           {tallies.map(({ habit, done, asked }) => (
             <Progress key={habit.id} value={done} max={Math.max(asked, 1)} label={`${habit.name}: ${done} of ${asked}`} />
           ))}
