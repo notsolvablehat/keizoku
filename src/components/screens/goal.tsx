@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, Pencil, Plus } from "lucide-react";
+import { ArrowLeft, Pencil, Plus } from "@/components/pixel/icons";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useAppState, useMutate } from "@/data/client";
@@ -10,7 +10,7 @@ import { countsOn, currentStreak, indexChecks, statusOf } from "@/lib/habits";
 import { Button } from "../arc/button/button";
 import { EmptyState } from "../arc/empty-state/empty-state";
 import { LoadState } from "../app-shell";
-import { GoalBars } from "../goals/goal-bars";
+import { GoalVine } from "../goals/goal-vine";
 import { AddHabitSheet, EditGoalSheet, GoalDateSheet } from "../goals/goal-sheets";
 import { GoalWon, type Won } from "../goals/goal-won";
 import { useChecklist } from "../habit-checklist";
@@ -88,7 +88,7 @@ export function GoalScreen({ goalId, from }: { goalId?: string | null; from?: st
       </div>
 
       <div className="flex flex-col gap-2">
-        <GoalBars progress={progress} height={132} />
+        <GoalVine progress={progress} height={112} />
         <div className="flex justify-between text-[13px] text-(--text-secondary)" aria-hidden="true">
           <span>{shortDay(goal.startedOn)}</span>
           <span className="font-semibold text-(--foreground)">{progress.daily ? "Day" : "Week"} {progress.at} of {progress.count}</span>
@@ -98,7 +98,7 @@ export function GoalScreen({ goalId, from }: { goalId?: string | null; from?: st
       <p className="text-[15px] leading-normal">
         {habits.length === 0 ? null : progress.asked === 0
           ? "Nothing to count yet. Tick a habit below and this starts filling up."
-          : <>You showed up on <strong>{progress.shown} of {progress.asked} {progress.asked === 1 ? "day" : "days"}</strong>. {progress.daily ? "Each bar is a day." : "Each bar is a week: the fuller it is, the more days you did."}</>}
+          : <>You showed up on <strong>{progress.shown} of {progress.asked} {progress.asked === 1 ? "day" : "days"}</strong>. {progress.daily ? "Each leaf is a day." : "Each leaf is a week: the bigger it is, the more days you did."}</>}
       </p>
 
       <section aria-label="Habits for this goal" className="flex flex-col gap-2">

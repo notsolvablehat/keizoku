@@ -1,4 +1,4 @@
-import { Database, Settings } from "lucide-react";
+import { Database, Settings } from "@/components/pixel/icons";
 import { useNavigate } from "react-router";
 import type { UserMenuItem } from "@/components/arc/user-menu/user-menu";
 import { askToLeave } from "../screens/leave";

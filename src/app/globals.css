@@ -111,9 +111,6 @@ html:root[data-theme="light"] {
   --shadow-floating: 0 18px 44px rgb(0 0 0 / 0.14);
   --focus-outline: #4f6b00;
 }
-/* The animations are drawn for charcoal: their chalk lines turn to ink on paper. */
-html[data-theme="light"] .keizoku-lottie [fill="rgb(242,242,239)"] { fill: #2f2f2b; }
-html[data-theme="light"] .keizoku-lottie [stroke="rgb(242,242,239)"] { stroke: #2f2f2b; }
 
 html {
   background: var(--color-bg);

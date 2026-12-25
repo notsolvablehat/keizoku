@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
 import { AppShell } from "@/components/app-shell";
-import { Lottie } from "@/components/lottie";
+import { PixelArt } from "@/components/pixel/art";
 import { FocusScreen } from "@/components/screens/focus";
 import { HabitFormScreen } from "@/components/screens/habit-form";
 import { GoalScreen } from "@/components/screens/goal";
@@ -150,7 +150,7 @@ function Splash({ onDone }: { onDone: () => void }) {
     <main className="flex min-h-dvh flex-col items-center justify-between px-6 pt-24 pb-14">
       <div />
       <div className="flex flex-col items-center gap-4">
-        <Lottie name="sprout-grow" className="size-40" label="Keizoku" onComplete={() => setTimeout(onDone, 350)} />
+        <PixelArt name="grow" className="size-40" label="Keizoku" onComplete={() => setTimeout(onDone, 350)} />
         <h1 className="text-[34px] font-bold tracking-tight">Keizoku</h1>
       </div>
       <div className="flex flex-col items-center gap-1 text-center">

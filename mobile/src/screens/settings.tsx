@@ -1,4 +1,4 @@
-import { Bell, CircleHelp, Database, FileText, LogOut, Mail, Shield, Trash2 } from "lucide-react";
+import { Bell, CircleHelp, Database, FileText, LogOut, Mail, Shield, Trash2 } from "@/components/pixel/icons";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Alert } from "@/components/arc/alert/alert";

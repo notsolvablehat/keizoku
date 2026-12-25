@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, type PixelIcon } from "@/components/pixel/icons";
 import { useNavigate } from "react-router";
 import { Switch } from "@/components/arc/switch/switch";
 
@@ -111,7 +111,7 @@ export function Choice({
   onClick,
   disabled,
 }: {
-  icon: LucideIcon;
+  icon: PixelIcon;
   title: string;
   children?: React.ReactNode;
   onClick: () => void;
@@ -146,7 +146,7 @@ export function OptionCard({
 }: {
   selected: boolean;
   onSelect: () => void;
-  icon: LucideIcon;
+  icon: PixelIcon;
   title: string;
   children: React.ReactNode;
 }) {
@@ -199,7 +199,7 @@ export function SwitchRow({
 }
 
 /** A plain settings row that opens something. */
-export function LinkRow({ icon: Icon, title, detail, onClick, disabled }: { icon: LucideIcon; title: string; detail?: string; onClick: () => void; disabled?: boolean }) {
+export function LinkRow({ icon: Icon, title, detail, onClick, disabled }: { icon: PixelIcon; title: string; detail?: string; onClick: () => void; disabled?: boolean }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} className="flex w-full items-center gap-3.5 py-3.5 text-left disabled:opacity-50">
       <Icon size={19} strokeWidth={1.75} className="flex-none text-(--text-secondary)" aria-hidden="true" />

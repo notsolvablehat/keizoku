@@ -7,4 +7,6 @@
     <color name="widget_chalk">#F2F2EF</color>
     <color name="widget_muted">#75756E</color>
     <color name="widget_lime">#C6F432</color>
+    <!-- Quiet text that still reads on the lock screen's night sky. -->
+    <color name="lock_soft">#C3CCD4</color>
 </resources>

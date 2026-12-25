@@ -2,7 +2,7 @@
 
 A habit tracker for people who fall off: five anchors, each with a full version and a tiny minimum, so bad days still count. Plus monthly app quotas (pools of hours per app). Website and Android app from one codebase.
 
-**Stack:** Next.js 16 (App Router) · React 19 · Tailwind v4 · uiarc components (`src/components/arc`) + Lucide icons + Motion · TanStack Query · better-auth (email + password) · Drizzle ORM · PostgreSQL · zod · Vitest · lottie-web · Capacitor 9 (Android)
+**Stack:** Next.js 16 (App Router) · React 19 · Tailwind v4 · uiarc components (`src/components/arc`) + our own pixel icons (`src/components/pixel`) + Motion · TanStack Query · better-auth (email + password) · Drizzle ORM · PostgreSQL · zod · Vitest · lottie-web · Capacitor 9 (Android)
 
 ## Run it
 

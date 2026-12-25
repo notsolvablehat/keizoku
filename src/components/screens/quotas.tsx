@@ -1,5 +1,5 @@
 "use client";
-import { Lock, Plus, Smartphone } from "lucide-react";
+import { Lock, Plus, Smartphone } from "@/components/pixel/icons";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useAppState, useMutate } from "@/data/client";
@@ -15,6 +15,8 @@ import { useToast } from "../toast";
 import { Progress } from "../arc/progress/progress";
 import { AppGlyph } from "../app-glyph";
 import { LoadState } from "../app-shell";
+import { PixelScene } from "../pixel/scene";
+import { weedsScene } from "../pixel/scenes";
 
 export function QuotasScreen() {
   const { data, error, refetch } = useAppState();
@@ -68,8 +70,8 @@ export function QuotasScreen() {
         const counting = !!q.package;
         const raise = pendingRaise(q, month);
         return (
+          <div key={q.id} className="relative">
           <Card
-            key={q.id}
             title={q.app}
             description={
               !counting
@@ -100,6 +102,9 @@ export function QuotasScreen() {
               <p className="mt-2 text-[13px] text-(--text-muted)">Not counted yet: pick it in the Android app.</p>
             )}
           </Card>
+          {/* Weeds close in as the hours go; at the end they meet. */}
+          {counting && used > 0 && <div className="pointer-events-none absolute -inset-2"><PixelScene make={weedsScene} to={{ spent: used / Math.max(pool, 1) }} ms={0} /></div>}
+          </div>
         );
       })}
 

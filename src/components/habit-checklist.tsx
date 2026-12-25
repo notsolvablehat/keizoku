@@ -1,5 +1,5 @@
 "use client";
-import { Check, MoreHorizontal, Pencil, Play, X } from "lucide-react";
+import { Check, MoreHorizontal, Pencil, Play, X } from "@/components/pixel/icons";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMutate } from "@/data/client";

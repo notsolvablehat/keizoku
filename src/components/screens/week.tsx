@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, X } from "@/components/pixel/icons";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useAppState } from "@/data/client";

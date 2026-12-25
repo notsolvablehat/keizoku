@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, Check, ChevronRight, Flag, Plus } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Flag, Plus } from "@/components/pixel/icons";
 import { useState } from "react";
 import { useMutate } from "@/data/client";
 import type { ISODate } from "@/lib/dates";

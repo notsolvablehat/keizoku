@@ -16,9 +16,9 @@ This isn't the Next.js in older training data: `proxy.ts` replaces middleware, `
 
 ## Look: uiarc everywhere
 
-All UI is built from **uiarc** components (shadcn registry `@uiarc`, copied into `src/components/arc`, owned code). Don't hand-roll a control uiarc has; check `https://uiarc.dev/r/registry.json` first and read the copied source for props (they differ from shadcn). Icons are **Lucide** (`lucide-react`), the set uiarc draws. Keizoku's own pieces with no uiarc match: the hour `WheelPicker` (moved with uiarc's motion springs), `AppGlyph`, `SproutMark`, the Lottie player.
+All UI is built from **uiarc** components (shadcn registry `@uiarc`, copied into `src/components/arc`, owned code). Don't hand-roll a control uiarc has; check `https://uiarc.dev/r/registry.json` first and read the copied source for props (they differ from shadcn). Icons are **our own pixel art** (`src/components/pixel/icons.tsx`, 12 × 12, same names and props as Lucide): after adding a uiarc component, point its `lucide-react` import there and draw any missing icon. Keizoku's own pieces with no uiarc match: the hour `WheelPicker` (moved with uiarc's motion springs), `AppGlyph`, `SproutMark`, `PixelArt` (`src/components/pixel/art.tsx`) for the small animations. All pixel pictures, the landing page included, are painted with the brushes in `src/components/pixel/kit.ts`: no image files, no Lottie. The app's garden pictures are in `pixel/scenes.ts` and drawn by `PixelScene` (one moving scene per screen; hold the others `frozen`). The Android icons, the lock screen's pictures and the store icon come from the same drawings: `npm run art:android` after changing the logo or the garden.
 
-Palette: lime on charcoal by default, plus a light theme (`<html data-theme="light">`; `src/lib/theme.ts`, saved per device). On light, `--accent` is a dark moss for text and rings, and the main button uses `--accent-fill` (lime): never put lime text on paper. `globals.css` re-points uiarc's tokens (`--background`, `--surface`, `--surface-muted`, `--foreground`, `--text-secondary`, `--accent` = lime, `--control-on` …) at it; style screens with those (`text-(--text-secondary)`, `bg-(--surface)`). Lime only for the ring, the main action (`<Button variant="accent">`, one per screen) and active states. No red: `--danger`/`--warning` are chalk, so errors read as chalk + icon + words. Geist font. Touch targets ≥ 44px. Tailwind utilities lose to uiarc's CSS-module rules: use the `!` suffix to override.
+Palette: lime on charcoal by default, plus a light theme (`<html data-theme="light">`; `src/lib/theme.ts`, saved per device). On light, `--accent` is a dark moss for text and rings, and the main button uses `--accent-fill` (lime): never put lime text on paper. `globals.css` re-points uiarc's tokens (`--background`, `--surface`, `--surface-muted`, `--foreground`, `--text-secondary`, `--accent` = lime, `--control-on` …) at it; style screens with those (`text-(--text-secondary)`, `bg-(--surface)`). Lime only for the main action (`<Button variant="accent">`, one per screen) and active states. No red: `--danger`/`--warning` are chalk, so errors read as chalk + icon + words. Geist font. Touch targets ≥ 44px. Tailwind utilities lose to uiarc's CSS-module rules: use the `!` suffix to override.
 
 ### uiarc local changes (re-apply if a component is re-installed)
 - `dialog`, `bottom-sheet`, `card`: `render={<motion.div/>}` → `asChild` + `<motion.div>` child (Radix 1.x has no `render`). `tooltip`: Trigger gets `asChild`.
@@ -27,9 +27,8 @@ Palette: lime on charcoal by default, plus a light theme (`<html data-theme="lig
 - `expanding-button-group` (the dock): `lg` size (44px), and `navigation` (one tap runs on touch, current page gets `aria-current` and a lime icon).
 - `bottom-sheet`: a sheet with a single detent hugs its content (`.fit`); the detent is only its maximum.
 - `empty-state`: `icon={false}` leaves the icon out (Today's empty screen has its own art).
-- `gauge` (focus rings): `readout` (centre text instead of %), `size`, `hideCaption`.
 - `input`: `labelAccessory` (a (?) help tip or "Optional" beside the label).
-- `activity-heatmap.module.css`: `--cell` sized by `--weeks` (16 weeks), not always a year.
+- `activity-heatmap.module.css`: `--cell` sized by `--weeks` (16 weeks), not always a year; each day is a tiny plant (the `--plant-0…4` rules at the end).
 - `toast` was replaced by `toast-stack` (it has an action button, used for Undo). `.keizoku-toasts` in `globals.css` lifts it above the dock.
 
 ## Shared screens

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/pixel/icons";
 import { useTransition } from "react";
 import { setMessageRead } from "@/server/messages";
 

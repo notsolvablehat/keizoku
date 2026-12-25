@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/pixel/icons";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Alert } from "@/components/arc/alert/alert";

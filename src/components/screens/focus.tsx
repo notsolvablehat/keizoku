@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/pixel/icons";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAppState, useMutate } from "@/data/client";
@@ -8,14 +8,17 @@ import type { Habit } from "@/lib/types";
 import { Badge } from "../arc/badge/badge";
 import { Button } from "../arc/button/button";
 import { EmptyState } from "../arc/empty-state/empty-state";
-import { Gauge } from "../arc/gauge/gauge";
 import { Progress } from "../arc/progress/progress";
 import { LoadState } from "../app-shell";
-import { Lottie } from "../lottie";
+import { PixelArt } from "@/components/pixel/art";
+import { useHour } from "../day-garden";
+import { PixelScene } from "../pixel/scene";
+import { gardenScene, skyAt } from "../pixel/scenes";
 import { useToast } from "../toast";
 
 const LENGTH = 25 * 60; // seconds
 const STORE = "keizoku-focus";
+const plot = gardenScene({ n: 1, reach: 0.84 });
 
 /** The running session lives in localStorage, so a reload or a locked phone doesn't lose it. */
 type Run = { habitId: string; startedAt: number; pausedAt: number | null; pausedMs: number; logged: boolean };
@@ -63,6 +66,7 @@ function Focus({ habit, today, minutesToday }: { habit: Habit; today: string; mi
   });
   const [now, setNow] = useState(() => Date.now());
   const logging = useRef(false);
+  const hour = useHour();
 
   useEffect(() => {
     if (session && load()?.habitId !== habit.id) save(session);
@@ -131,20 +135,20 @@ function Focus({ habit, today, minutesToday }: { habit: Habit; today: string; mi
         <span className="text-[15px] font-semibold text-(--text-secondary)">Focusing on <span className="text-(--foreground)">{habit.name}</span></span>
         <span className="w-11" />
       </div>
-      <div className="flex flex-1 flex-col items-center gap-6 px-6 pt-6">
+      <div className="flex flex-1 flex-col items-center gap-5 px-6 pt-4">
         <Badge pill size="lg" tone={done ? "success" : "neutral"}>{done ? "Session complete" : paused ? "Paused" : "25-minute session"}</Badge>
         {done ? (
-          <Lottie name="focus-done-sprout" className="size-56" label="A sprout grows" />
+          <PixelArt name="bloom" className="size-56" label="A sprout grows" />
         ) : (
-          <Gauge
-            value={elapsed}
-            max={LENGTH}
-            label={`${Math.floor(left / 60)} minutes ${left % 60} seconds left`}
-            tone={paused ? "warning" : "accent"}
-            size={260}
-            hideCaption
-            readout={<span className="flex flex-col items-center gap-1"><span className="text-6xl font-bold tracking-tighter">{clock}</span><span className="text-sm font-normal tracking-normal text-(--text-secondary)">left of 25:00</span></span>}
-          />
+          <>
+            <div className="relative -mx-6 h-[230px] w-[calc(100%+48px)] overflow-hidden" role="img" aria-label="A plant that grows until the session ends">
+              <PixelScene make={plot} to={{ ...skyAt(hour), rain: paused ? 1 : 0, joy: 0, g0: 0.08 + 0.92 * (elapsed / LENGTH) }} from={{ g0: 0 }} />
+            </div>
+            <span className="flex flex-col items-center gap-1" role="timer" aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds left`}>
+              <span className="text-6xl font-bold tracking-tighter tabular-nums">{clock}</span>
+              <span className="text-sm text-(--text-secondary)">left of 25:00</span>
+            </span>
+          </>
         )}
         <div className="w-full">
           <Progress

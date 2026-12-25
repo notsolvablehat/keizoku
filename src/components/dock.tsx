@@ -1,12 +1,12 @@
 "use client";
-import { ChevronRight, CircleCheck, LayoutGrid, ListChecks, Plus, Timer, type LucideIcon } from "lucide-react";
+import { ChevronRight, CircleCheck, LayoutGrid, ListChecks, Plus, Timer, type PixelIcon } from "@/components/pixel/icons";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { BottomSheet } from "./arc/bottom-sheet/bottom-sheet";
 import { Button } from "./arc/button/button";
 import { ExpandingButtonGroup } from "./arc/expanding-button-group/expanding-button-group";
 
-const TABS: { href: string; label: string; icon: LucideIcon }[] = [
+const TABS: { href: string; label: string; icon: PixelIcon }[] = [
   { href: "/today", label: "Today", icon: CircleCheck },
   { href: "/history", label: "History", icon: LayoutGrid },
   { href: "/quotas", label: "Quotas", icon: Timer },
@@ -64,7 +64,7 @@ export function Dock({ anchors, quotas }: { anchors: number; quotas: number }) {
   );
 }
 
-function AddRow({ title, sub, icon: I, onGo }: { title: string; sub: string; icon: LucideIcon; onGo: () => void }) {
+function AddRow({ title, sub, icon: I, onGo }: { title: string; sub: string; icon: PixelIcon; onGo: () => void }) {
   return (
     <Button variant="secondary" size="lg" onClick={onGo} className="!h-auto !min-h-16 !w-full !justify-start !px-3.5 !py-2.5 row-button">
       <span className="flex w-full items-center gap-3 text-left">

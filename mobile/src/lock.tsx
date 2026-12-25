@@ -1,7 +1,7 @@
 import { App as CapApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { BiometryType, NativeBiometric } from "@capgo/capacitor-native-biometric";
-import { Lock } from "lucide-react";
+import { Lock } from "@/components/pixel/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/arc/button/button";
 import { SproutMark } from "@/components/icons";

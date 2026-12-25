@@ -1,5 +1,5 @@
 "use client";
-import { ChevronRight, Flag } from "lucide-react";
+import { ChevronRight, Flag } from "@/components/pixel/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppState, useMutate } from "@/data/client";
@@ -13,9 +13,9 @@ import { Alert } from "../arc/alert/alert";
 import { Button } from "../arc/button/button";
 import { EmptyState } from "../arc/empty-state/empty-state";
 import { LoadState } from "../app-shell";
-import { DayRing } from "../day-ring";
+import { DayGarden } from "../day-garden";
 import { HelpTip } from "../help-tip";
-import { Lottie } from "../lottie";
+import { PixelArt } from "@/components/pixel/art";
 import { useChecklist } from "../habit-checklist";
 
 export function TodayScreen() {
@@ -58,7 +58,7 @@ export function TodayScreen() {
   if (data.habits.every((h) => h.archivedOn)) {
     return (
       <main className="pt-safe pb-dock flex flex-col items-center gap-2 px-6">
-        <Lottie name="empty-habits" loop className="mt-10 size-52" />
+        <PixelArt name="empty" loop className="mt-10 size-52" />
         <EmptyState
           icon={false}
           title="Add your first habit."
@@ -103,7 +103,7 @@ export function TodayScreen() {
       {/* A plain heading: headlines run to two lines on phones, and uiarc's TextMorph is single-line only. */}
       <h1 className="text-[28px] leading-tight font-bold tracking-tight text-balance">{headlineFor(done, total, seed, floor)}</h1>
 
-      {total > 0 && <DayRing done={done} total={total} easy={floor} />}
+      {total > 0 && <DayGarden plants={list.map((r) => ({ id: r.habit.id, kind: r.kind }))} easy={floor} />}
 
       {missed && left > 0 && (
         <Alert tone="warning" title="You missed yesterday.">
@@ -185,9 +185,9 @@ export function TodayScreen() {
       {checklist.sheet}
 
       {party > 0 && (
-        <Lottie
+        <PixelArt
           key={party}
-          name="all-done-confetti"
+          name="confetti"
           className="pointer-events-none fixed inset-x-0 top-10 z-20 mx-auto aspect-square w-full max-w-md"
           onComplete={() => setParty(0)}
         />

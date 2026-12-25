@@ -7,7 +7,7 @@
     <string name="widget_label">Keizoku today</string>
     <string name="widget_description">Today\'s habits done and your streak</string>
     <string name="widget_open">Open Keizoku</string>
-    <string name="widget_easy_day">Easy day</string>
     <string name="quota_lock_label">Keizoku quota lock</string>
     <string name="quota_lock_description">Locks an app when its monthly Keizoku quota is used up. It only learns which app is open, and only for apps you gave a quota. It can\'t see what\'s on your screen, and nothing leaves your phone.</string>
+    <string name="lock_line">Boredom is where the good ideas start.</string>
 </resources>

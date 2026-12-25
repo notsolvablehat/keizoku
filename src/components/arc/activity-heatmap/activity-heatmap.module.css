@@ -82,3 +82,20 @@
   .cell[data-empty], .grid[data-reveal="hidden"] .cell[data-empty] { opacity: 0; transform: none; }
   .month, .ring { transition: opacity var(--duration-fast) var(--ease-standard); }
 }
+
+/* Keizoku: each day is a tiny plant: bare soil, a sprout, then taller until every habit was done. */
+.root { --plant-0: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%236b452c' d='M0 7h8v1h-8z'/%3E%3C/svg%3E"); }
+.root { --plant-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%236b452c' d='M0 7h8v1h-8z'/%3E%3Cpath fill='%231f8a35' d='M4 5h1v1h-1zM4 6h1v1h-1z'/%3E%3Cpath fill='%234fbf3a' d='M2 4h2v1h-2zM5 4h2v1h-2zM3 5h1v1h-1zM5 5h1v1h-1z'/%3E%3C/svg%3E"); }
+.root { --plant-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%236b452c' d='M0 7h8v1h-8z'/%3E%3Cpath fill='%231f8a35' d='M4 4h1v1h-1zM4 5h1v1h-1zM4 6h1v1h-1z'/%3E%3Cpath fill='%234fbf3a' d='M2 3h2v1h-2zM5 3h2v1h-2zM3 4h1v1h-1zM5 4h1v1h-1zM1 5h2v1h-2zM6 5h2v1h-2zM2 6h2v1h-2zM5 6h2v1h-2z'/%3E%3C/svg%3E"); }
+.root { --plant-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%236b452c' d='M0 7h8v1h-8z'/%3E%3Cpath fill='%231f8a35' d='M4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM4 5h1v1h-1zM4 6h1v1h-1z'/%3E%3Cpath fill='%234fbf3a' d='M2 1h2v1h-2zM5 1h2v1h-2zM3 2h1v1h-1zM5 2h1v1h-1zM1 3h3v1h-3zM5 3h2v1h-2zM2 4h2v1h-2zM5 4h3v1h-3zM1 5h3v1h-3zM5 5h2v1h-2z'/%3E%3C/svg%3E"); }
+.root { --plant-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%236b452c' d='M0 7h8v1h-8z'/%3E%3Cpath fill='%231f8a35' d='M3 5h2v1h-2zM3 6h2v1h-2z'/%3E%3Cpath fill='%2369cc37' d='M3 2h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1z'/%3E%3Cpath fill='%23b2ee4c' d='M3 0h2v1h-2zM2 1h4v1h-4zM1 2h2v1h-2zM4 2h3v1h-3zM0 3h5v1h-5zM6 3h2v1h-2zM0 4h1v1h-1zM2 4h6v1h-6zM1 5h2v1h-2zM5 5h2v1h-2z'/%3E%3C/svg%3E"); }
+.cell:not([data-empty]) { border-radius: 2px; background: var(--level-0) var(--plant-0) center / 100% 100% no-repeat; }
+.cell[data-level="1"]:not([data-empty]) { background-image: var(--plant-1); }
+.cell[data-level="2"]:not([data-empty]) { background-image: var(--plant-2); }
+.cell[data-level="3"]:not([data-empty]) { background-image: var(--plant-3); }
+.cell[data-level="4"]:not([data-empty]) { background-image: var(--plant-4); }
+.swatch::before { width: 16px; height: 16px; border-radius: 2px; background: var(--level-0) var(--plant-0) center / 100% 100% no-repeat; }
+.swatch[data-level="1"]::before { background: var(--level-0) var(--plant-1) center / 100% 100% no-repeat; }
+.swatch[data-level="2"]::before { background: var(--level-0) var(--plant-2) center / 100% 100% no-repeat; }
+.swatch[data-level="3"]::before { background: var(--level-0) var(--plant-3) center / 100% 100% no-repeat; }
+.swatch[data-level="4"]::before { background: var(--level-0) var(--plant-4) center / 100% 100% no-repeat; }

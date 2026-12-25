@@ -1,5 +1,5 @@
 "use client";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@/components/pixel/icons";
 import { useState } from "react";
 import { dayDate, type ISODate } from "@/lib/dates";
 import { endOf, lengthOf, SPAN_MAX, SPANS, type Span, type SpanUnit } from "@/lib/goals";

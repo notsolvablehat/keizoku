@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { CloudDownload, CloudUpload, Download, FileSpreadsheet, History, LogOut, Trash2 } from "lucide-react";
+import { CloudDownload, CloudUpload, Download, FileSpreadsheet, History, LogOut, Trash2 } from "@/components/pixel/icons";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Alert } from "@/components/arc/alert/alert";

@@ -1,4 +1,4 @@
-import { Cloud, Smartphone } from "lucide-react";
+import { Cloud, Smartphone } from "@/components/pixel/icons";
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { Alert } from "@/components/arc/alert/alert";

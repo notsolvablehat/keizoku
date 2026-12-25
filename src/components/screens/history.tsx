@@ -1,5 +1,5 @@
 "use client";
-import { Check, X } from "lucide-react";
+import { Check, X } from "@/components/pixel/icons";
 import { useMemo } from "react";
 import { useAppState } from "@/data/client";
 import { addDays, monthLong, shortDay } from "@/lib/dates";
@@ -12,7 +12,7 @@ import { AnimatedCounter } from "../arc/animated-counter/animated-counter";
 import { Card } from "../arc/card/card";
 import { Progress } from "../arc/progress/progress";
 import { LoadState } from "../app-shell";
-import { Lottie } from "../lottie";
+import { PixelArt } from "@/components/pixel/art";
 
 export function HistoryScreen() {
   const { data, error, refetch } = useAppState();
@@ -52,7 +52,7 @@ export function HistoryScreen() {
         description={`Best: ${best} ${best === 1 ? "day" : "days"}${since ? `. Never missed twice since ${shortDay(since)}` : ""}`}
         media={
           <div className="flex items-center justify-center gap-3 py-3">
-            <Lottie name="streak-flame" loop className={`size-16 ${streak === 0 ? "opacity-30 grayscale" : ""}`} />
+            <PixelArt name="flame" loop className={`size-16 ${streak === 0 ? "opacity-30 grayscale" : ""}`} />
             <span className="flex items-baseline gap-2 text-5xl font-bold tracking-tight">
               <AnimatedCounter value={streak} />
               <span className="text-lg font-medium text-(--text-secondary)">{streak === 1 ? "day" : "days"}</span>

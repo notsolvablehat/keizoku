@@ -20,19 +20,11 @@ import java.util.concurrent.TimeUnit;
 
 /** Shown over an app whose monthly pool is empty: go home, or borrow time in Keizoku (it costs double next month). */
 public class LockActivity extends Activity {
-    private static final String[] LINES = {
-        "Future you says thanks.",
-        "Boredom is where the good ideas start.",
-        "You set this limit on a calmer day. Trust that version of you.",
-        "Nothing in there is going anywhere.",
-        "Go do one tiny thing instead.",
-    };
-
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         Window w = getWindow();
-        w.setStatusBarColor(0xFF141414);
+        w.setStatusBarColor(0xFF0D1424);
         w.setNavigationBarColor(0xFF141414);
         setContentView(R.layout.activity_lock);
         // Newer Android versions skip onBackPressed and ask here instead.
@@ -62,14 +54,12 @@ public class LockActivity extends Activity {
             ((ImageView) findViewById(R.id.lock_icon)).setImageResource(R.drawable.widget_sprout);
         }
         ((TextView) findViewById(R.id.lock_title)).setText(app + " is resting");
-        ((TextView) findViewById(R.id.lock_body)).setText("This month's time for " + app + " is used up. You picked that number. It's a good one.");
-        ((TextView) findViewById(R.id.lock_used)).setText(pool > 0 ? minutes(used) + " of " + minutes(pool) + " used" : "This month's pool is used up");
+        ((TextView) findViewById(R.id.lock_used)).setText(pool > 0 && used >= pool ? "All " + minutes(pool) + " used" : pool > 0 ? minutes(used) + " of " + minutes(pool) + " used" : "This month's pool is used up");
         if (resetAt > 0) {
             long days = Math.max(1, TimeUnit.MILLISECONDS.toDays(resetAt - System.currentTimeMillis() + TimeUnit.HOURS.toMillis(12)));
             String date = new SimpleDateFormat("d MMM", Locale.getDefault()).format(resetAt);
             ((TextView) findViewById(R.id.lock_opens)).setText("Opens " + date + (days == 1 ? ", tomorrow" : ", in " + days + " days"));
         }
-        ((TextView) findViewById(R.id.lock_quote)).setText(LINES[(int) (System.currentTimeMillis() / 60000 % LINES.length)]);
 
         ((Button) findViewById(R.id.lock_close)).setOnClickListener(v -> goHome());
         ((Button) findViewById(R.id.lock_borrow)).setOnClickListener(v -> {

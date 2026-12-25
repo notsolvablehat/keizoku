@@ -8,10 +8,6 @@ cd "$(dirname "$0")"
 echo "==> Installing packages"
 npm install
 
-echo "==> Copying animations"
-mkdir -p public/lottie
-cp -n ../lottie-files/keizoku/*.json public/lottie/ 2>/dev/null || true
-
 if [ ! -f .env.local ]; then
   echo "==> Writing .env.local (local database, new auth secret)"
   SECRET=$(openssl rand -base64 32)

@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lucide "lock", in charcoal on the lime badge. -->
+<!-- The pixel lock from src/components/pixel/icons.tsx, in charcoal on the lime badge. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:strokeColor="#141414" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M5,11h14a2,2 0,0 1,2 2v7a2,2 0,0 1,-2 2H5a2,2 0,0 1,-2 -2v-7a2,2 0,0 1,2 -2z" />
-    <path android:strokeColor="#141414" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M7,11V7a5,5 0,0 1,10 0v4" />
+    android:width="24dp" android:height="24dp" android:viewportWidth="12" android:viewportHeight="12">
+    <path android:fillColor="#141414" android:pathData="M3,0h6v1h-6zM2,1h2v1h-2zM8,1h2v1h-2zM2,2h1v1h-1zM9,2h1v1h-1zM2,3h1v1h-1zM9,3h1v1h-1zM0,4h12v1h-12zM0,5h12v1h-12zM0,6h2v1h-2zM10,6h2v1h-2zM0,7h2v1h-2zM5,7h2v1h-2zM10,7h2v1h-2zM0,8h2v1h-2zM5,8h2v1h-2zM10,8h2v1h-2zM0,9h2v1h-2zM10,9h2v1h-2zM0,10h12v1h-12zM0,11h12v1h-12z" />
 </vector>

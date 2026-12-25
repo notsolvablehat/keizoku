@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUpDown, Check, ChevronRight, Flag, Pencil, Plus } from "lucide-react";
+import { ArrowUpDown, Check, ChevronRight, Flag, Pencil, Plus } from "@/components/pixel/icons";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useAppState, useMutate } from "@/data/client";
@@ -17,7 +17,7 @@ import { ReorderableList, type ReorderableItem } from "../arc/reorderable-list/r
 import SegmentedControl from "../arc/segmented-control/segmented-control";
 import { UserMenu } from "../arc/user-menu/user-menu";
 import { LoadState } from "../app-shell";
-import { GoalBars } from "../goals/goal-bars";
+import { GoalVine } from "../goals/goal-vine";
 import { NewGoalSheet } from "../goals/goal-sheets";
 import { useToast } from "../toast";
 
@@ -168,7 +168,7 @@ function GoalsTab({ data, onAdd }: { data: AppState; onAdd: () => void }) {
                     <span className="min-w-0 truncate text-[17px] font-semibold">{g.name}</span>
                     <span className="flex-none text-[13px] font-semibold">{daysLeft(g, data.today)}</span>
                   </span>
-                  <GoalBars progress={p} height={40} />
+                  <GoalVine progress={p} height={48} still />
                   <span className="flex w-full justify-between gap-3 text-[13px] text-(--text-secondary)">
                     <span>{p.asked ? `${p.shown} of ${p.asked} ${p.asked === 1 ? "day" : "days"} shown up` : habitsOf(g, data.habits).length ? "Starts with your next tick" : "No habits yet"}</span>
                     <span className="flex-none">{isWaiting(g, data.today) ? "ended" : "until"} {dayDate(g.endsOn, data.today)}</span>

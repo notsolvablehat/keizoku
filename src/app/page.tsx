@@ -16,6 +16,8 @@ const FEATURES = [
   "Focus sessions",
   "Streaks and a history heatmap",
   "Monthly app quotas",
+  "Goals with an end date",
+  "No account needed on Android: habits can stay on the phone",
 ];
 
 const jsonLd = {

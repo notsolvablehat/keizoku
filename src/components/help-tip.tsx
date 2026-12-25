@@ -1,5 +1,5 @@
 "use client";
-import { CircleHelp } from "lucide-react";
+import { CircleHelp } from "@/components/pixel/icons";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "./arc/popover/popover";
 
 /** A (?) beside a label that opens a short note (uiarc Popover). Esc or a tap outside closes it. */

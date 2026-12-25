@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, ChevronRight, Search, Smartphone } from "lucide-react";
+import { ArrowLeft, ChevronRight, Search, Smartphone } from "@/components/pixel/icons";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useAppState, useMutate } from "@/data/client";
@@ -17,7 +17,7 @@ import { Input } from "../arc/input/input";
 import { AppGlyph } from "../app-glyph";
 import { LoadState } from "../app-shell";
 import { HelpTip } from "../help-tip";
-import { Lottie } from "../lottie";
+import { PixelArt } from "@/components/pixel/art";
 import { useToast } from "../toast";
 import { WheelPicker } from "../wheel-picker";
 
@@ -115,7 +115,7 @@ function QuotaFlow({ quotas, today, preset, presetPackage, existing, removals, l
     return (
       <main className="pt-safe flex min-h-dvh flex-col gap-4 px-5 pb-8">
         <Header onBack={() => router.push("/quotas")} title="Pick an app" />
-        <Lottie name="screen-time-hero" loop className="mx-auto size-36" />
+        <PixelArt name="hours" loop className="mx-auto size-36" />
         <div className="flex flex-col gap-2">
           {KNOWN_APPS.map((a) => {
             const has = taken.some((t) => t.toLowerCase() === a.toLowerCase());

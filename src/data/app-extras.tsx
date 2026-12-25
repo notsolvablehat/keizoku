@@ -1,5 +1,5 @@
 "use client";
-import { Download, Mail, Trash2 } from "lucide-react";
+import { Download, Mail, Trash2 } from "@/components/pixel/icons";
 import { useRouter } from "next/navigation";
 import type { UserMenuItem } from "@/components/arc/user-menu/user-menu";
 import { signOut } from "@/lib/auth-client";

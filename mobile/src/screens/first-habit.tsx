@@ -9,6 +9,9 @@ import { fetchState } from "@/data/source";
 import { todayISO } from "@/lib/dates";
 import { EVERY_DAY } from "@/lib/habits";
 import { APP_HOME } from "@/lib/site";
+import { useHour } from "@/components/day-garden";
+import { PixelScene } from "@/components/pixel/scene";
+import { gardenScene, skyAt, TINY } from "@/components/pixel/scenes";
 import { FooterLink, NativeScreen, ScreenTitle } from "./ui";
 
 /**
@@ -16,6 +19,8 @@ import { FooterLink, NativeScreen, ScreenTitle } from "./ui";
  * everything else (days, reminder time, the full version) can wait for the habit's own page.
  * Skip goes straight to Today, which has its own "add your first habit" invitation.
  */
+
+const plot = gardenScene({ n: 1, soil: 8, reach: 1.6 });
 
 const IDEAS = [
   { name: "Read", min: "2 pages" },
@@ -33,6 +38,7 @@ export function FirstHabitScreen() {
   const [idea, setIdea] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const hour = useHour();
 
   const save = async () => {
     setError(null);
@@ -68,6 +74,11 @@ export function FirstHabitScreen() {
         </>
       }
     >
+      {/* It comes up as they fill this in: a shoot with the name, a sprout with the tiny version. */}
+      <div className="relative -mx-6 h-[104px] flex-none overflow-hidden">
+        <PixelScene make={plot} to={{ ...skyAt(hour), rain: 0, joy: 0, g0: name.trim() ? (min.trim() ? TINY : 0.14) : 0 }} />
+      </div>
+      <div className="h-4 flex-none" />
       <ScreenTitle title="What's one small thing you'd like to do every day?" subtitle="Start with one. You can add more, set days and reminder times later." />
       <div className="flex flex-col gap-5 pb-6">
         <ChipGroup

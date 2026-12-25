@@ -1,10 +1,11 @@
 import { App } from "@capacitor/app";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BellRing } from "lucide-react";
+import { BellRing } from "@/components/pixel/icons";
 import { BottomSheet } from "@/components/arc/bottom-sheet/bottom-sheet";
 import { Button } from "@/components/arc/button/button";
 import { useAppState, useMutate } from "@/data/client";
-import { activeHabits, currentStreak, dayProgress, indexChecks } from "@/lib/habits";
+import { activeHabits, currentStreak, dayProgress, indexChecks, todayList } from "@/lib/habits";
+import { growthOf } from "@/components/day-garden";
 import { settings, useSettings } from "../settings-store";
 import { freshUsage, pushLimits, warnQuotas } from "../usage";
 import { updateWidget } from "../widget";
@@ -31,7 +32,7 @@ export function PhoneSync() {
     const active = activeHabits(data.habits);
     if (!active.length) return void updateWidget(null);
     const p = dayProgress(data.habits, idx, data.today);
-    void updateWidget({ done: p.done, total: p.total, streak: currentStreak(data.habits, idx, data.today), floor: data.floorDays.includes(data.today) });
+    void updateWidget({ done: p.done, total: p.total, streak: currentStreak(data.habits, idx, data.today), floor: data.floorDays.includes(data.today), plants: todayList(data.habits, idx, data.today).map((r) => growthOf(r.kind)) });
   }, [data, loaded, notify.on, notify.reminders, notify.nudges]);
 
   const hasHabits = useMemo(() => (data ? activeHabits(data.habits).length > 0 : false), [data]);

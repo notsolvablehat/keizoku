@@ -1,5 +1,5 @@
 "use client";
-import { RotateCw } from "lucide-react";
+import { RotateCw } from "@/components/pixel/icons";
 import { useAppState } from "@/data/client";
 import { ownHabits } from "@/lib/habits";
 import { Button } from "./arc/button/button";

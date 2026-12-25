@@ -1,10 +1,12 @@
-import { ArrowLeftRight, Cloud, Smartphone } from "lucide-react";
+import { Cloud, Smartphone } from "@/components/pixel/icons";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Alert } from "@/components/arc/alert/alert";
 import { BottomSheet } from "@/components/arc/bottom-sheet/bottom-sheet";
 import { Button } from "@/components/arc/button/button";
 import { SproutMark } from "@/components/icons";
+import { PixelScene } from "@/components/pixel/scene";
+import { gardenScene, TINY, type Garden } from "@/components/pixel/scenes";
 import { LOCAL_USER_ID } from "@/core/db";
 import { hasOwnData } from "@/core/transfer";
 import { APP_HOME } from "@/lib/site";
@@ -18,66 +20,15 @@ import { FooterLink, NativeScreen, OptionCard } from "./ui";
  * (only on this phone, or with an account). People with an account go to log in instead.
  */
 
-const card = "rounded-[20px] border border-(--border) bg-(--surface)";
-
-function TodayArt() {
-  return (
-    <div className={`${card} flex w-[260px] flex-col items-center gap-3 p-6`}>
-      <div className="relative grid size-28 place-items-center">
-        <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden="true">
-          <circle cx="50" cy="50" r="42" fill="none" stroke="#2b3411" strokeWidth="9" />
-          <circle cx="50" cy="50" r="42" fill="none" stroke="#c6f432" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${0.66 * 264} 264`} />
-        </svg>
-        <span className="text-[32px] font-bold tabular-nums">2<span className="text-(--text-muted)">/3</span></span>
-      </div>
-      <div className="text-[13px] text-(--text-secondary)">done today, 12-day streak</div>
-    </div>
-  );
-}
-
-function MinimumArt() {
-  return (
-    <div className={`${card} w-full max-w-[300px] p-5`}>
-      <div className="text-[15px] font-semibold">Read</div>
-      <div className="mt-3 grid gap-2">
-        <div className="flex items-center justify-between rounded-xl bg-(--accent) px-3.5 py-2.5 text-[14px] font-semibold text-(--accent-foreground)">
-          30 minutes of a book <span className="text-[12px] font-medium opacity-70">good day</span>
-        </div>
-        <div className="flex items-center justify-between rounded-xl border border-(--border) px-3.5 py-2.5 text-[14px]">
-          2 pages <span className="text-[12px] text-(--text-muted)">bad day</span>
-        </div>
-      </div>
-      <div className="mt-3 text-[12px] text-(--text-muted)">Both keep your streak alive.</div>
-    </div>
-  );
-}
-
-function ChoiceArt() {
-  return (
-    <div className="flex w-full flex-col items-center gap-4">
-      <div className="flex w-full gap-3">
-        <div className="flex flex-1 flex-col gap-2.5 rounded-[20px] border border-(--accent) bg-(--surface) px-3.5 py-[18px]">
-          <Smartphone size={26} strokeWidth={1.75} className="text-(--accent)" aria-hidden="true" />
-          <div className="text-sm font-medium">On this phone</div>
-          <div className="text-xs leading-[1.45] text-(--text-muted)">No account. Works offline.</div>
-        </div>
-        <div className={`${card} flex flex-1 flex-col gap-2.5 px-3.5 py-[18px]`}>
-          <Cloud size={26} strokeWidth={1.75} className="text-(--text-secondary)" aria-hidden="true" />
-          <div className="text-sm font-medium">In your account</div>
-          <div className="text-xs leading-[1.45] text-(--text-muted)">Same habits on the website.</div>
-        </div>
-      </div>
-      <div className="flex items-center gap-2 text-[13px] text-(--text-muted)">
-        <ArrowLeftRight size={15} aria-hidden="true" /> Move between them any time
-      </div>
-    </div>
-  );
-}
-
+/** One garden behind all three slides: a good week, a rainy day that still gets its sprout, and everything grown by evening. */
+const plot = gardenScene({ n: 5, soil: 22, reach: 0.4 });
+const garden = (sky: { night?: number; dawn?: number; rain?: number; joy?: number }, g: number[]): Garden => ({
+  night: 0, dawn: 0, rain: 0, joy: 0, ...sky, g0: g[0], g1: g[1], g2: g[2], g3: g[3], g4: g[4],
+});
 const SLIDES = [
-  { art: <TodayArt />, title: "A few small habits, every day", body: "Pick a handful of things you want to keep doing. Tick them off, watch the streak grow." },
-  { art: <MinimumArt />, title: "Bad day? Do the small version.", body: "Every habit has a tiny minimum. Doing just that still counts, so one rough day never breaks the chain." },
-  { art: <ChoiceArt />, title: "Your habits, kept your way", body: "Keep everything private on this phone, or sync it with a Keizoku account." },
+  { sky: garden({}, [0.85, TINY, 1, 0, TINY]), title: "A few small habits, every day", body: "Each habit is a plant. Do it and it grows. Skip it and the soil stays bare until tomorrow." },
+  { sky: garden({ rain: 1 }, [0, 0, TINY, 0, 0]), title: "Bad day? Do the small version.", body: "Can\u2019t face 30 minutes of a book? Two pages count too, so one rough day never breaks the chain." },
+  { sky: garden({ dawn: 1, joy: 1 }, [1, 0.9, 1, 0.8, 1]), title: "Your garden, kept your way", body: "Keep it private on this phone, or sync it with an account. You can move between them any time." },
 ];
 
 export function WelcomeScreen() {
@@ -142,19 +93,18 @@ export function WelcomeScreen() {
         </>
       }
     >
+      <div className="relative -mx-6 flex min-h-0 flex-1 overflow-hidden">
+        <PixelScene make={plot} to={SLIDES[slide].sky} from={garden({}, [0, 0, 0, 0, 0])} ms={1200} />
       <div
         ref={track}
         onScroll={(e) => {
           const el = e.currentTarget;
           setSlide(Math.round(el.scrollLeft / el.clientWidth));
         }}
-        className="-mx-6 flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
+        className="relative flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
       >
-        {SLIDES.map((s, i) => (
-          <section key={i} aria-hidden={i !== slide} className="flex w-full flex-none snap-center flex-col items-center justify-center gap-8 px-6">
-            {s.art}
-          </section>
-        ))}
+        {SLIDES.map((s, i) => <section key={i} aria-hidden="true" className="w-full flex-none snap-center" />)}
+      </div>
       </div>
       <div className="flex-none pt-4 pb-2 text-center" aria-live="polite">
         <h1 className="text-[26px] leading-tight font-bold tracking-tight text-balance">{current.title}</h1>

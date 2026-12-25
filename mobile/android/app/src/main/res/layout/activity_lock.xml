@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The quota lock screen (LockActivity). Keizoku's palette: charcoal, chalk, one lime button.
-  The locked app's own icon with a lock badge, how much was used, when it opens, then the two choices.
+  The night garden stands behind it, roots glowing between the panel and the buttons. On top: the locked app's
+  own icon with a lock badge, how much was used, when it opens, then the two choices.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/widget_bg">
+
+    <in.mohammedyaseenagha.keizoku.LockGarden
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:id="@+id/lock_root"
@@ -36,7 +42,7 @@
                 android:layout_marginStart="8dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="Keizoku"
-                android:textColor="@color/widget_muted"
+                android:textColor="@color/lock_soft"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -44,24 +50,25 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:gravity="center"
+            android:gravity="center_horizontal"
+            android:paddingTop="20dp"
             android:orientation="vertical">
 
             <FrameLayout
-                android:layout_width="104dp"
-                android:layout_height="104dp">
+                android:layout_width="84dp"
+                android:layout_height="84dp">
 
                 <ImageView
                     android:id="@+id/lock_icon"
-                    android:layout_width="88dp"
-                    android:layout_height="88dp"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
                     android:layout_gravity="center"
-                    android:alpha="0.45"
+                    android:alpha="0.6"
                     android:contentDescription="@null" />
 
                 <FrameLayout
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_gravity="bottom|end"
                     android:background="@drawable/lock_badge">
 
@@ -78,7 +85,7 @@
                 android:id="@+id/lock_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="16dp"
                 android:fontFamily="sans-serif-black"
                 android:gravity="center"
                 android:letterSpacing="-0.02"
@@ -89,17 +96,16 @@
                 android:id="@+id/lock_body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="6dp"
                 android:gravity="center"
-                android:lineSpacingMultiplier="1.25"
-                android:maxWidth="300dp"
-                android:textColor="@color/widget_muted"
+                android:text="@string/lock_line"
+                android:textColor="@color/lock_soft"
                 android:textSize="15sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="20dp"
                 android:background="@drawable/lock_panel"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -120,9 +126,10 @@
 
                     <TextView
                         android:id="@+id/lock_opens"
+                        android:layout_marginStart="12dp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/widget_muted"
+                        android:textColor="@color/lock_soft"
                         android:textSize="14sp" />
                 </LinearLayout>
 
@@ -137,15 +144,6 @@
                     android:progressDrawable="@drawable/lock_bar" />
             </LinearLayout>
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/lock_quote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:gravity="center"
-            android:textColor="@color/widget_muted"
-            android:textSize="13sp" />
 
         <Button
             android:id="@+id/lock_close"

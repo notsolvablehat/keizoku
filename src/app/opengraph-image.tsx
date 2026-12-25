@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SPROUT_ON_DARK, SPROUT_PATHS } from "@/components/pixel/logo";
 
 // Link previews (Google, WhatsApp, LinkedIn, X). Also re-used as the Twitter image.
 export const alt = "Keizoku: keep the chain, even on bad days";
@@ -14,11 +15,8 @@ const lime = "#C6F432";
 
 function Sprout({ size }: { size: number }) {
   return (
-    <svg width={size} height={size} viewBox="18 16 64 64">
-      <path d="M28 78q22-12 44 0z" fill={line} />
-      <path d="M50 73V48" stroke={chalk} strokeWidth="6" strokeLinecap="round" />
-      <path d="M50 56c-14 0-22-10-22-22 12 0 22 8 22 22z" fill={chalk} />
-      <path d="M50 50c0-16 10-26 24-26 0 14-10 26-24 26z" fill={lime} />
+    <svg width={size} height={size} viewBox="0 0 16 16">
+      {(["soil", "stem", "small", "big"] as const).map((k) => <path key={k} d={SPROUT_PATHS[k]} fill={SPROUT_ON_DARK[k]} />)}
     </svg>
   );
 }

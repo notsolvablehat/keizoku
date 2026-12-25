@@ -1,3 +1,4 @@
+import { SPROUT_PATHS } from "@/components/pixel/logo";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { STATE_KEY, useAppState } from "@/data/client";
@@ -217,11 +218,11 @@ export function PullToRefresh({ local, children }: { local: boolean; children: R
         style={{ height: SPACE }}
       >
         <span className="grid size-12 flex-none place-items-center rounded-full border border-(--border) bg-(--surface)">
-          <svg viewBox="0 0 100 100" className={`size-9 ${phase === "refreshing" ? "animate-[sway_1s_ease-in-out_infinite]" : ""}`} style={{ transformOrigin: "50% 78%" }}>
-            <path d="M28 78q22-12 44 0z" fill="var(--border-strong)" />
-            <path d="M50 73V48" stroke="var(--foreground)" strokeWidth="6" strokeLinecap="round" pathLength={1} style={{ strokeDasharray: "var(--stem, 0) 1", opacity: "min(1, var(--stem, 0) * 20)" }} />
-            <path d="M50 56c-14 0-22-10-22-22 12 0 22 8 22 22z" fill="var(--foreground)" style={{ transform: "scale(var(--left, 0))", transformOrigin: "50px 56px" }} />
-            <path d="M50 50c0-16 10-26 24-26 0 14-10 26-24 26z" fill="var(--accent)" style={{ transform: "scale(var(--right, 0))", transformOrigin: "50px 50px" }} />
+          <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`size-9 ${phase === "refreshing" ? "animate-[sway_1s_ease-in-out_infinite]" : ""}`} style={{ transformOrigin: "50% 90%" }}>
+            <path d={SPROUT_PATHS.soil} fill="var(--border-strong)" />
+            <path d={SPROUT_PATHS.stem} fill="var(--foreground)" style={{ transform: "scaleY(var(--stem, 0))", transformOrigin: "8px 14px" }} />
+            <path d={SPROUT_PATHS.small} fill="var(--foreground)" style={{ transform: "scale(var(--left, 0))", transformOrigin: "7px 10px" }} />
+            <path d={SPROUT_PATHS.big} fill="var(--accent)" style={{ transform: "scale(var(--right, 0))", transformOrigin: "9px 8px" }} />
           </svg>
         </span>
         <span className="max-w-[92vw] text-center text-[13px] leading-[18px] text-(--text-secondary)">{line}</span>

@@ -1,0 +1,154 @@
+/* The landing page keeps its own colours: it looks the same in the app's light and dark themes. */
+.page { --lime: #c6f432; --ink: #141414; --paper: #f6f6f2; --moss: #4f6b00; background: var(--ink); color: #f2f2ef; font-size: 18px; line-height: 1.55; }
+.page h2 { margin: 0; font-size: clamp(36px, 5vw, 68px); line-height: 1.02; font-weight: 700; letter-spacing: -0.04em; text-wrap: balance; }
+.wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4vw, 56px); }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 14px; background: var(--ink); color: #f2f2ef; font-size: 16px; font-weight: 700; white-space: nowrap; transition: transform 160ms ease; }
+.button:active { transform: scale(0.97); }
+.big { min-height: 56px; padding: 0 26px; font-size: 18px; }
+@media (hover: hover) { .button:hover { transform: translateY(-2px); } }
+.page a:focus-visible, .page button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.button:focus-visible { outline-color: var(--ink) !important; }
+
+/* Hero: stays put while the days slide up over it. */
+.hero { --h: max(100svh, 700px); position: sticky; top: min(0px, calc(100svh - var(--h))); height: var(--h); overflow: hidden; background: var(--lime); color: var(--ink); }
+.scene2d, .garden { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.week span { position: absolute; bottom: 2.4svh; translate: -50% 0; text-align: center; white-space: nowrap; font-size: 15px; line-height: 1.45; color: #cfc4b8; }
+.week b { display: block; font-size: 17px; color: #f6f6f2; }
+.heroFront { position: relative; }
+.header { display: flex; align-items: center; justify-content: space-between; padding-block: 16px; }
+.header nav { display: flex; align-items: center; gap: 6px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.textLink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 16px; font-weight: 600; }
+.hero h1 { margin: clamp(8px, 3vh, 36px) 0 0; font-size: clamp(50px, 8.2vw, 118px); line-height: 0.95; font-weight: 700; letter-spacing: -0.055em; }
+.line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.line > span { display: block; }
+.hero p { max-width: 460px; margin: 20px 0 24px; color: #23290f; }
+
+/* Days: a pinned stage. Without motion it's one picture with the four days listed. */
+.days { position: relative; z-index: 1; }
+.stage { position: relative; overflow: hidden; background: var(--paper); color: var(--ink); border-radius: 40px 40px 0 0; min-height: 100svh; padding-bottom: 46svh; }
+.nudge { display: none; position: absolute; right: 7vw; top: 17vh; width: min(350px, calc(100vw - 40px)); gap: 12px; padding: 14px 16px; border-radius: 22px; background: #fff; color: var(--ink); box-shadow: 0 18px 50px rgb(20 20 20 / 0.28); }
+.nudge svg { flex: none; }
+.nudge b, .nudge span span { display: block; }
+.nudge b { font-size: 16px; line-height: 1.3; }
+.nudge span span { font-size: 15px; line-height: 1.4; color: #55554f; }
+.scenes { position: relative; padding-top: clamp(56px, 9vh, 110px); display: grid; gap: 40px; }
+.scene { max-width: 560px; }
+.scene p { max-width: 440px; margin: 16px 0 0; }
+.dayNames { display: none; }
+.page[data-motion="on"] .days { height: 520svh; }
+.page[data-motion="on"] .stage { position: sticky; top: 0; height: 100svh; min-height: 560px; padding: 0; }
+.page[data-motion="on"] .scenes { position: absolute; inset: 0; margin: auto; }
+.page[data-motion="on"] .scene { grid-area: 1 / 1; }
+.page[data-motion="on"] .scenes { align-content: start; }
+.page[data-motion="on"] .nudge { display: flex; }
+.page[data-motion="on"] .dayNames { position: absolute; left: 0; right: 0; bottom: 18px; display: grid; }
+.dayNames span { grid-area: 1 / 1; padding-left: clamp(20px, 4vw, 56px); font-size: clamp(60px, 10vw, 150px); line-height: 1; font-weight: 700; letter-spacing: -0.055em; color: rgb(246 246 242 / 0.2); }
+
+/* Excuses slide over the pinned stage. */
+.excuses { position: relative; z-index: 2; background: var(--paper); color: var(--ink); border-radius: 40px 40px 0 0; padding-block: clamp(72px, 10vw, 140px); overflow: hidden; }
+.page[data-motion="on"] .excuses { margin-top: -100svh; }
+.excuses h2 { max-width: 820px; margin-bottom: clamp(32px, 5vw, 64px); }
+.excuses dl { margin: 0; }
+.excuses dl > div { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 8px 56px; padding-block: clamp(18px, 2vw, 28px); }
+.excuses dt { font-size: clamp(26px, 3vw, 42px); line-height: 1.16; font-weight: 700; letter-spacing: -0.035em; }
+.excuses dt span { background: linear-gradient(var(--lime), var(--lime)) 0 88% / 100% 42% no-repeat; }
+.excuses dd { margin: 0; color: #45453f; }
+
+/* Weeds */
+.weeds { position: relative; z-index: 2; background: var(--ink); }
+.weedsStage { overflow: hidden; }
+.weedsGrid { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 24px 72px; padding-block: 72px; }
+.weedsText p { max-width: 470px; margin: 20px 0 0; color: #b8b8b0; }
+.weedsText .borrow { margin-top: 32px; color: #b8b8b0; }
+.borrow b { display: block; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.2; letter-spacing: -0.03em; color: var(--lime); }
+.phoneBox { position: relative; justify-self: center; width: min(100%, 420px, 58svh); aspect-ratio: 420 / 640; }
+/* Corners cut in steps of --s, like everything else drawn in pixels. */
+.phone, .screen, .post i { clip-path: polygon(0 calc(var(--s) * 3), var(--s) calc(var(--s) * 3), var(--s) calc(var(--s) * 2), calc(var(--s) * 2) calc(var(--s) * 2), calc(var(--s) * 2) var(--s), calc(var(--s) * 3) var(--s), calc(var(--s) * 3) 0, calc(100% - var(--s) * 3) 0, calc(100% - var(--s) * 3) var(--s), calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s) * 2) calc(var(--s) * 2), calc(100% - var(--s)) calc(var(--s) * 2), calc(100% - var(--s)) calc(var(--s) * 3), 100% calc(var(--s) * 3), 100% calc(100% - var(--s) * 3), calc(100% - var(--s)) calc(100% - var(--s) * 3), calc(100% - var(--s)) calc(100% - var(--s) * 2), calc(100% - var(--s) * 2) calc(100% - var(--s) * 2), calc(100% - var(--s) * 2) calc(100% - var(--s)), calc(100% - var(--s) * 3) calc(100% - var(--s)), calc(100% - var(--s) * 3) 100%, calc(var(--s) * 3) 100%, calc(var(--s) * 3) calc(100% - var(--s)), calc(var(--s) * 2) calc(100% - var(--s)), calc(var(--s) * 2) calc(100% - var(--s) * 2), var(--s) calc(100% - var(--s) * 2), var(--s) calc(100% - var(--s) * 3), 0 calc(100% - var(--s) * 3)); }
+.phone { --s: 8px; position: absolute; inset: 4% 14% 4%; background: #4a4a43; }
+.screen { --s: 7px; position: absolute; inset: 9px; overflow: hidden; background: #fff; color: var(--ink); }
+.feed { position: absolute; inset: 74px 0 auto; display: grid; gap: 14px; padding: 0 12px; }
+.post span { display: block; width: 46%; height: 12px; margin-bottom: 8px; background: #dcdcd4; }
+.post i { --s: 4px; position: relative; display: block; aspect-ratio: 42 / 44; }
+.reel { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.post i b { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; }
+.post i b svg { filter: drop-shadow(4px 4px 0 rgb(20 20 20 / 0.55)); }
+.hours { position: absolute; inset: 0 0 auto; padding: 18px 16px 10px; background: #fff; font-size: 15px; line-height: 1.3; }
+.hours > b { display: block; font-size: 17px; }
+.hours span b { font-variant-numeric: tabular-nums; }
+.lock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; background: var(--lime); }
+.lock b { font-size: 24px; line-height: 1.12; letter-spacing: -0.03em; }
+.lock span { font-size: 15px; line-height: 1.4; }
+.vines { position: absolute; left: 0; top: 0; image-rendering: pixelated; display: none; pointer-events: none; }
+.page[data-motion="on"] .vines { display: block; }
+.page[data-motion="on"] .weeds { height: 300svh; }
+.page[data-motion="on"] .weedsStage { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; }
+
+/* Goal vine */
+.goal { position: relative; z-index: 2; overflow: hidden; background: var(--moss); color: var(--paper); padding-block: clamp(80px, 10vw, 140px); }
+.goal p { max-width: 560px; margin: 20px 0 0; color: #edf3d3; }
+.vineWindow { margin-top: 24px; }
+.vine { position: relative; width: max(100%, 880px); aspect-ratio: 1240 / 340; }
+.ask { display: flex; justify-content: flex-end; margin-top: 8px; }
+.askCard { padding: 24px 26px; border-radius: 28px; background: var(--ink); color: #f2f2ef; }
+.askCard > span:first-child { color: #b8b8b0; font-size: 16px; }
+.askCard > b { display: block; margin: 4px 0 18px; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.15; letter-spacing: -0.03em; }
+.answers { display: flex; flex-wrap: wrap; gap: 8px; }
+.answers i { padding: 9px 15px; border-radius: 99px; background: #2a2a27; font-size: 15px; font-style: normal; font-weight: 600; }
+.answers i:first-child { background: var(--lime); color: var(--ink); }
+
+/* Phone or account */
+.home { position: relative; z-index: 2; overflow: hidden; background: var(--paper); color: var(--ink); padding-block: clamp(80px, 10vw, 140px); }
+.homeGrid { display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 32px 64px; }
+.homeGrid canvas { display: block; width: 100%; image-rendering: pixelated; }
+.pick { display: inline-flex; gap: 4px; margin-top: 30px; padding: 5px; border-radius: 18px; background: #e4e4dc; }
+.pick button { min-height: 46px; padding: 0 18px; border-radius: 14px; font-size: 16px; font-weight: 700; color: #45453f; cursor: pointer; transition: background-color 200ms, color 200ms; }
+.pick button[aria-pressed="true"] { background: var(--ink); color: #f2f2ef; }
+.homeText { min-height: 140px; margin-top: 24px; max-width: 460px; }
+.homeText h3 { margin: 0 0 6px; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.03em; }
+.homeText p, .promise { margin: 0; color: #45453f; }
+.promise { max-width: 460px; padding-top: 18px; border-top: 2px solid #d5d5cb; }
+
+/* Shed */
+.shed { position: relative; z-index: 2; overflow: hidden; background: var(--ink); padding-block: clamp(80px, 10vw, 140px); }
+.shed ul { margin: clamp(28px, 4vw, 52px) 0 0; padding: 0; list-style: none; }
+.shed li { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 2px 56px; padding-block: 15px; border-top: 1px solid #34342f; }
+.shed li b { display: flex; align-items: center; gap: 22px; font-size: clamp(25px, 3vw, 42px); line-height: 1.15; letter-spacing: -0.035em; transition: color 200ms, translate 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.shed li svg { flex: none; color: var(--lime); }
+.shed li span { color: #b8b8b0; }
+@media (hover: hover) { .shed li:hover b { color: var(--lime); translate: 14px 0; } }
+
+/* End */
+.end { position: relative; z-index: 2; overflow: hidden; min-height: 680px; padding-top: clamp(72px, 9vw, 120px); background: var(--lime); color: var(--ink); text-align: center; }
+.end h2 { font-size: clamp(48px, 8vw, 112px); }
+.end p { margin: 18px 0 26px; color: #23290f; }
+.end .wrap { position: relative; }
+.footer { position: relative; z-index: 2; border-color: var(--ink) !important; background: var(--ink); color: #a3a39c; }
+.footer * { color: inherit; }
+
+/* Hidden only until the opening animation takes over, and only where it will run. CSS shows it anyway after 3 s. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .page:not([data-motion]) :is([data-line], [data-rise], .hero [data-label]) { opacity: 0; animation: show 0.4s 3s forwards; }
+}
+@keyframes show { to { opacity: 1; } }
+
+@media (max-width: 900px) { .week { display: none; } }
+@media (max-width: 800px) {
+  .shed li b { gap: 14px; }
+  .shed li span { padding-left: 50px; }
+  .page { font-size: 17px; }
+  .stage, .excuses { border-radius: 28px 28px 0 0; }
+  .nudge { right: 20px; top: 41svh; }
+  .excuses dl > div, .shed li { grid-template-columns: 1fr; }
+  .weedsGrid, .homeGrid { grid-template-columns: 1fr; }
+  .weedsGrid { gap: 14px; padding-block: 24px; }
+  .weedsText p { margin-top: 10px; font-size: 16px; line-height: 1.45; }
+  .weedsText .borrow { margin-top: 10px; }
+  .borrow b { font-size: 21px; }
+  .phoneBox { width: min(100%, 31svh); min-width: 235px; }
+  .hours { font-size: 13px; }
+  .phone { --s: 6px; }
+  .screen { --s: 5px; inset: 7px; }
+  .lock b { font-size: 19px; }
+  .answers { gap: 6px; }
+}

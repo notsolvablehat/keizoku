@@ -8,7 +8,7 @@ import { endOf, goalProgress, habitsOf, isWaiting, lengthOf, timeUp, type Span }
 import { indexChecks } from "@/lib/habits";
 import { Button } from "../arc/button/button";
 import { LoadState } from "../app-shell";
-import { GoalBars } from "../goals/goal-bars";
+import { GoalVine } from "../goals/goal-vine";
 import { rememberAsked } from "../goals/goal-question";
 import { listNames } from "../goals/goal-sheets";
 import { GoalWon, type Won } from "../goals/goal-won";
@@ -80,7 +80,7 @@ export function GoalEndScreen({ goalId }: { goalId?: string | null }) {
         </h1>
       </div>
       <div className="flex flex-col gap-2.5">
-        <GoalBars progress={progress} height={96} />
+        <GoalVine progress={progress} height={96} />
         <p className="text-[15px] leading-normal text-(--text-secondary)">
           {progress.asked > 0 && <>You showed up on {progress.shown} of {progress.asked} {progress.asked === 1 ? "day" : "days"}. That part is yours either way.</>}
         </p>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status-bar icon for reminders: the Sprout in plain white (Android tints it). Soil left out: too thin at this size. -->
+<!-- Status-bar icon for reminders: the sprout in plain white (Android tints it), without the soil. Drawn by scripts/android-art.cjs. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="56"
-    android:viewportHeight="56">
-    <group android:translateX="-23" android:translateY="-21">
-        <path android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M50,73V48" />
-        <path android:fillColor="#FFFFFF" android:pathData="M50,56c-14,0 -22,-10 -22,-22 12,0 22,8 22,22z" />
-        <path android:fillColor="#FFFFFF" android:pathData="M50,50c0,-16 10,-26 24,-26 0,14 -10,26 -24,26z" />
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+    <group android:translateX="0" android:translateY="1">
+        <path android:fillColor="#FFFFFF" android:pathData="M7,7h2v1.02h-2zM7,8h2v1.02h-2zM7,9h2v1.02h-2zM7,10h2v1.02h-2zM7,11h2v1.02h-2zM7,12h2v1.02h-2zM7,13h2v1.02h-2z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M1,4h4v1.02h-4zM1,5h5v1.02h-5zM1,6h6v1.02h-6zM2,7h5v1.02h-5zM3,8h4v1.02h-4zM4,9h3v1.02h-3z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M11,0h4v1.02h-4zM9,1h6v1.02h-6zM8,2h7v1.02h-7zM8,3h6v1.02h-6zM8,4h6v1.02h-6zM8,5h5v1.02h-5zM8,6h3v1.02h-3zM9,7h1v1.02h-1z" />
     </group>
 </vector>
