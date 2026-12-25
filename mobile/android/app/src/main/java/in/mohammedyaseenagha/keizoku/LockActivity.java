@@ -3,12 +3,14 @@ package in.mohammedyaseenagha.keizoku;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.window.OnBackInvokedDispatcher;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -33,6 +35,10 @@ public class LockActivity extends Activity {
         w.setStatusBarColor(0xFF141414);
         w.setNavigationBarColor(0xFF141414);
         setContentView(R.layout.activity_lock);
+        // Newer Android versions skip onBackPressed and ask here instead.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goHome);
+        }
 
         // Keep clear of the status and gesture bars.
         View root = findViewById(R.id.lock_root);

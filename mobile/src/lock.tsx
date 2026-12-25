@@ -5,6 +5,7 @@ import { Lock } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/arc/button/button";
 import { SproutMark } from "@/components/icons";
+import { hideInRecents } from "./usage";
 import { settings, useSettings } from "./settings-store";
 
 /**
@@ -36,17 +37,55 @@ export async function verify(reason: string): Promise<{ ok: true } | { ok: false
   }
 }
 
+/**
+ * A modal <dialog>: the browser puts it above everything, open sheets included, and makes the rest of the
+ * page unreachable (touch, keyboard and screen readers). The app stays mounted, so nothing in progress is lost.
+ */
+function LockCover({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    const show = () => {
+      if (d.isConnected && !d.open) d.showModal();
+    };
+    const keep = (e: Event) => e.preventDefault();
+    show();
+    d.addEventListener("cancel", keep);
+    d.addEventListener("close", show); // Android may close it on a second Back anyway
+    return () => {
+      d.removeEventListener("cancel", keep);
+      d.removeEventListener("close", show);
+      if (d.open) d.close();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label="Keizoku is locked"
+      className="pointer-events-auto fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-(--background) p-0 text-(--text-primary) backdrop:bg-(--background)"
+    >
+      <div className="flex h-full flex-col items-center justify-center gap-6 px-8 text-center">{children}</div>
+    </dialog>
+  );
+}
+
 export function LockGate({ children }: { children: React.ReactNode }) {
   const { loaded, lock } = useSettings();
   // Locked at launch only if the lock was already on; turning it on in Settings doesn't lock you out.
   // Null until the saved setting is read, so the app isn't drawn (even for a frame) before the lock.
   const [locked, setLocked] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Until the first unlock nothing is drawn at all; after that the app stays mounted behind the lock.
+  const [opened, setOpened] = useState(false);
   const awayAt = useRef<number | null>(null);
   const asking = useRef(false);
 
   useEffect(() => {
-    void settings.load().then(() => setLocked(settings.get().lock));
+    void settings.load().then(() => {
+      setLocked(settings.get().lock);
+      setOpened(!settings.get().lock);
+    });
   }, []);
 
   const ask = useCallback(() => {
@@ -55,9 +94,16 @@ export function LockGate({ children }: { children: React.ReactNode }) {
     return verify("Confirm it's you to open your habits.").then((r) => {
       asking.current = false;
       setError(r.ok ? null : r.message);
-      if (r.ok) setLocked(false);
+      if (r.ok) {
+        setLocked(false);
+        setOpened(true);
+      }
     });
   }, []);
+
+  useEffect(() => {
+    if (loaded) void hideInRecents(lock);
+  }, [loaded, lock]);
 
   useEffect(() => {
     if (loaded && lock && locked) void ask();
@@ -75,10 +121,9 @@ export function LockGate({ children }: { children: React.ReactNode }) {
   if (!loaded || locked === null) return null;
   return (
     <>
-      {children}
+      {opened && children}
       {lock && locked && (
-        // Covers the app, which stays mounted underneath, so nothing in progress is lost.
-        <div className="fixed inset-0 z-[90] flex flex-col items-center justify-center gap-6 bg-(--background) px-8 text-center">
+        <LockCover>
           <SproutMark size={64} />
           <div className="grid justify-items-center gap-2">
             <Lock size={28} strokeWidth={1.75} className="text-(--text-secondary)" aria-hidden="true" />
@@ -88,7 +133,7 @@ export function LockGate({ children }: { children: React.ReactNode }) {
           <Button variant="accent" size="lg" onClick={() => void ask()}>
             Unlock
           </Button>
-        </div>
+        </LockCover>
       )}
     </>
   );

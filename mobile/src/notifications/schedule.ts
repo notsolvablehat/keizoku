@@ -1,6 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { addDays, type ISODate } from "@/lib/dates";
+import { goalProgress, openGoals, timeUp } from "@/lib/goals";
 import { checkOf, countsOn, indexChecks, statusOf } from "@/lib/habits";
 import type { AppState, Habit } from "@/lib/types";
 import { settings } from "../settings-store";
@@ -12,6 +13,8 @@ import { settings } from "../settings-store";
  * - the day after a habit was missed, a nudge half an hour before its time instead ("don't miss twice").
  *   Tomorrow's nudge is planned while today is still open; doing the habit today re-plans and drops it.
  *
+ * - the morning after a goal's last day, one "did you get there?", which opens that question.
+ *
  * It runs whenever the data changes and when the app comes back, so the plan always matches what's done.
  * Habits without a reminder time get the nudge at 18:30, and no daily reminder.
  */
@@ -19,8 +22,9 @@ import { settings } from "../settings-store";
 const native = Capacitor.isNativePlatform();
 const DAYS_AHEAD = 7;
 const NUDGE_DEFAULT = "18:30";
+const GOAL_ASK = "09:00";
 
-type Planned = { title: string; body: string; at: Date };
+type Planned = { title: string; body: string; at: Date; /** What a tap opens; Today unless it says otherwise. */ route?: string };
 
 const at = (day: ISODate, hhmm: string) => new Date(`${day}T${hhmm}:00`);
 const minus30 = (day: ISODate, hhmm: string) => {
@@ -85,6 +89,21 @@ export function plan(data: AppState, now: Date, opts: { reminders: boolean; nudg
       }
     }
   }
+  // However far away: the app may not be opened again before then.
+  if (opts.reminders) {
+    for (const g of openGoals(data.goals)) {
+      const when = at(addDays(g.endsOn, 1), GOAL_ASK);
+      if (when <= now) continue;
+      // The count is only right to quote on the last day or after; it's re-planned each time the app is used.
+      const p = today >= g.endsOn ? goalProgress(g, data.habits, idx, today) : null;
+      out.push({
+        title: `${g.name}: did you get there?`,
+        body: p?.asked ? `${timeUp(g)}. You showed up on ${p.shown} of ${p.asked} days.` : `${timeUp(g)}. Tap to answer.`,
+        at: when,
+        route: `/goals/end?id=${g.id}`,
+      });
+    }
+  }
   return out.sort((a, b) => a.at.getTime() - b.at.getTime());
 }
 
@@ -119,7 +138,7 @@ export function syncReminders(data: AppState | null): Promise<void> {
         schedule: { at: x.at, allowWhileIdle: true },
         isExactNotification: false,
         ...ICON,
-        extra: { route: "/today" },
+        extra: { route: x.route ?? "/today" },
       })),
     }).catch((err) => console.error("Scheduling reminders failed", err));
   };

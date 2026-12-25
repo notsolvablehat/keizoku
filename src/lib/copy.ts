@@ -8,6 +8,12 @@ export const HEADLINES: string[][] = [
   ["One left. Finish it.", "So close your phone can feel it.", "One more and you can be smug."],
 ];
 
+/** Four or more done, with more than one left. */
+const MANY = (n: number) => {
+  const word = ["Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][n - 4] ?? String(n);
+  return [`${word} down. Keep rolling.`, `${word} down. Showing off now.`, `${word} down. The rest look nervous.`];
+};
+
 export const RARE_HEADLINES = [
   "A wild habit appears. You clicked Done. It\u2019s super effective.",
   "Somewhere, your future self just did a little dance.",
@@ -34,5 +40,6 @@ export function headlineFor(done: number, total: number, seed: number, floorDay:
   if (total === 0) return "Nothing asked of today. Rest is a habit too.";
   if (done > 0 && seed > 0.86) return pick(RARE_HEADLINES, seed, done);
   const left = total - done;
-  return pick(HEADLINES[left === 1 && done > 0 ? 4 : Math.min(done, 3)], seed, done);
+  if (left > 1 && done > 3) return pick(MANY(done), seed, done);
+  return pick(HEADLINES[left === 1 && done > 0 ? 4 : done], seed, done);
 }

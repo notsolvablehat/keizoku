@@ -27,7 +27,7 @@ Palette: lime on charcoal by default, plus a light theme (`<html data-theme="lig
 - `expanding-button-group` (the dock): `lg` size (44px), and `navigation` (one tap runs on touch, current page gets `aria-current` and a lime icon).
 - `bottom-sheet`: a sheet with a single detent hugs its content (`.fit`); the detent is only its maximum.
 - `empty-state`: `icon={false}` leaves the icon out (Today's empty screen has its own art).
-- `gauge` (Today and focus rings): `readout` (centre text instead of %), `size`, `hideCaption`.
+- `gauge` (focus rings): `readout` (centre text instead of %), `size`, `hideCaption`.
 - `input`: `labelAccessory` (a (?) help tip or "Optional" beside the label).
 - `activity-heatmap.module.css`: `--cell` sized by `--weeks` (16 weeks), not always a year.
 - `toast` was replaced by `toast-stack` (it has an action button, used for Undo). `.keizoku-toasts` in `globals.css` lifts it above the dock.
@@ -61,4 +61,13 @@ No " · " separators in text people read: write it out ("20 minutes of a book, o
 - Quotas: lowering counts at once; raising waits for the 1st (`raisedMinutes`/`raisedFrom`, read through `minutesIn()`), so it can't unlock an app. A quota for an app whose quota was removed before is `strict`: it can't be removed or raised.
 - Check-ins have three kinds: `full`, `min`, `missed`. Only the first two count as done (`checkOf`); `statusOf` returns all three.
 - What the phone counts goes to the account when signed in. If you change what quotas read or save, update `/privacy` and the texts on the Quotas screen in the same change.
+- Goals (`src/lib/goals.ts`): a goal's last day counts, and the question comes the next morning (`isWaiting`). Goals are closed (`outcome`), never deleted; habits keep their `goalId`, so read it through `openGoals`/`groupByGoal`. No "% complete" anywhere, on purpose.
 - Every request has a time limit (`src/lib/timed-fetch.ts`). Vercel runs in `sin1` (`vercel.json`), next to the Neon database.
+
+## Security rules
+
+- Every API route: session first, then `allow(kind, user.id)` (src/server/limit.ts), then `readJson` with a byte limit (src/server/body.ts). Log with `logError`, never the raw error: database errors carry what people typed.
+- The owner inbox goes by account id (`OWNER_USER_IDS`), never email: sign-up doesn't prove an email.
+- The content security policies live in next.config.ts (website) and mobile/vite.config.mts (app). A new outside host must be added there.
+- Live updates stay off (`SIGNED_UPDATES` in mobile/src/updates.tsx) until bundles are signed.
+- Redirect to `/sign-in?ended=1` when a session is found dead, or src/proxy.ts sends the person in circles.

@@ -71,11 +71,6 @@ export function todayList(habits: Habit[], idx: CheckIndex, today: ISODate) {
     .map((h) => ({ habit: h, kind: statusOf(idx, h.id, today) }));
 }
 
-/** The first of today's habits with nothing recorded yet. */
-export function nextUp(habits: Habit[], idx: CheckIndex, today: ISODate): Habit | null {
-  return todayList(habits, idx, today).find((r) => r.kind === null)?.habit ?? null;
-}
-
 /**
  * Days kept in a row, ending today. Today only adds once it's kept; an unfinished today doesn't break
  * the streak. Days with nothing scheduled are skipped.

@@ -1,15 +1,21 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
 import { AppShell } from "@/components/app-shell";
 import { Lottie } from "@/components/lottie";
 import { FocusScreen } from "@/components/screens/focus";
 import { HabitFormScreen } from "@/components/screens/habit-form";
+import { GoalScreen } from "@/components/screens/goal";
+import { GoalEndScreen } from "@/components/screens/goal-end";
 import { HabitsScreen } from "@/components/screens/habits";
 import { HistoryScreen } from "@/components/screens/history";
 import { WeekScreen } from "@/components/screens/week";
 import { QuotaNewScreen } from "@/components/screens/quota-new";
 import { QuotasScreen } from "@/components/screens/quotas";
 import { TodayScreen } from "@/components/screens/today";
+import { STATE_KEY } from "@/data/client";
+import { fetchState } from "@/data/source";
+import { todayISO } from "@/lib/dates";
 import { APP_HOME } from "@/lib/site";
 import { LockGate } from "./lock";
 import { PhoneSync } from "./notifications/sync";
@@ -25,8 +31,12 @@ import { StorageScreen } from "./screens/storage";
 import { UploadScreen } from "./screens/upload";
 import { WelcomeScreen } from "./screens/welcome";
 import { localDb } from "./db/local";
-import { appState, hydrate, useApp } from "./state";
+import { appState, hydrate, useApp, type AppStateStore } from "./state";
 import { AppUpdates } from "./updates";
+
+/** Really in the app: phone mode or signed in, with no copy or upload to finish first. */
+const inApp = ({ mode, token, pending }: AppStateStore) =>
+  !(pending && token) && (mode === "local" || (mode === "remote" && !!token));
 
 /** Sends people where they belong: the intro first, then the copy/upload flows, then the app. */
 function Start() {
@@ -39,12 +49,13 @@ function Start() {
 
 /** The signed-in pages: the same screens as the website, plus the phone's own extras. */
 function AppLayout() {
-  const { mode, token, pending } = useApp();
-  if ((pending && token) || !(mode === "local" || (mode === "remote" && token))) return <Start />;
+  const app = useApp();
+  if (!inApp(app)) return <Start />;
   return (
     <AppShell>
-      <Outlet />
-      <PullToRefresh local={mode === "local"} />
+      <PullToRefresh local={app.mode === "local"}>
+        <Outlet />
+      </PullToRefresh>
       <PhoneSync />
     </AppShell>
   );
@@ -55,16 +66,31 @@ function EditHabit() {
   return <HabitFormScreen habitId={id} />;
 }
 
+const useParam = (name: string) => new URLSearchParams(useLocation().search).get(name);
+const NewHabit = () => <HabitFormScreen goalId={useParam("goal")} />;
+const Goal = () => <GoalScreen goalId={useParam("id")} from={useParam("from")} />;
+const GoalEnd = () => <GoalEndScreen goalId={useParam("id")} />;
+
 export function App() {
   const { ready } = useApp();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const [splash, setSplash] = useState(true);
   useEffect(() => {
     // In phone mode, start waking the database right away, while the screens are still being drawn.
     void hydrate().then(() => {
       if (appState().mode === "local") void localDb().catch(() => undefined);
+      if (!inApp(appState())) return;
+      // Load Today behind the splash: the same query as useAppState, so the screen finds it ready or joins
+      // it on its way. prefetchQuery swallows a failure; the screen then asks again and shows the error itself.
+      const today = todayISO();
+      void qc.prefetchQuery({
+        queryKey: [...STATE_KEY, today],
+        queryFn: ({ signal }) => fetchState(today, signal),
+        staleTime: 15_000,
+      });
     });
-  }, []);
+  }, [qc]);
   useEffect(() => {
     // Native back button, status bar and reminder taps; set up once the router exists.
     void import("./native").then((m) => m.setupNative(navigate));
@@ -98,10 +124,12 @@ function Screens() {
           <Route path="/history" element={<HistoryScreen />} />
           <Route path="/week" element={<WeekScreen />} />
           <Route path="/habits" element={<HabitsScreen />} />
-          <Route path="/habits/new" element={<HabitFormScreen />} />
+          <Route path="/habits/new" element={<NewHabit />} />
           <Route path="/habits/edit" element={<EditHabit />} />
           <Route path="/quotas" element={<QuotasScreen />} />
           <Route path="/quotas/new" element={<QuotaNewScreen />} />
+          <Route path="/goals" element={<Goal />} />
+          <Route path="/goals/end" element={<GoalEnd />} />
           <Route path="/focus" element={<FocusScreen />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

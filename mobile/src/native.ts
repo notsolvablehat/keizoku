@@ -11,6 +11,9 @@ import { APP_HOME } from "@/lib/site";
 
 let done = false;
 
+/** Where a reminder or the quota lock may lead. Other apps can send Keizoku a made-up reminder, so nothing else opens. */
+const OUTSIDE_ROUTES = /^\/(today|quotas(\?borrow=[0-9a-f-]{36})?|goals\/end\?id=[0-9a-f-]{36})$/;
+
 /** The app's tab pages: back from one of them goes to Today, and from Today leaves the app. */
 const TABS = ["/history", "/quotas", "/habits"];
 
@@ -45,12 +48,12 @@ export async function setupNative(navigate: NavigateFunction) {
   onTheme(paintBar);
   await LocalNotifications.addListener("localNotificationActionPerformed", ({ notification }) => {
     const route = (notification.extra as { route?: string } | undefined)?.route;
-    if (route) void navigate(route);
+    if (route && OUTSIDE_ROUTES.test(route)) void navigate(route);
   });
   // The quota lock's "Borrow 15 min" opens the app on the borrow sheet.
   const followLock = async () => {
     const route = await takeLockRoute();
-    if (route) void navigate(route);
+    if (route && OUTSIDE_ROUTES.test(route)) void navigate(route);
   };
   void followLock();
   await CapApp.addListener("resume", () => void followLock());

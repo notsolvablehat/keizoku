@@ -1,7 +1,7 @@
 import { LOCAL_USER_ID } from "@/core/db";
 import { applyUndo, runMutation, type MutationResult } from "@/core/mutations";
 import { loadState } from "@/core/state";
-import { SLOW } from "@/lib/timed-fetch";
+import { readTwice, SLOW } from "@/lib/timed-fetch";
 import type { UndoStep } from "@/core/undo";
 import type { AppState } from "@/lib/types";
 import type { MutationName } from "@/lib/validate";
@@ -23,17 +23,23 @@ const isLocal = () => appState().mode === "local";
 /** Values from the database go through JSON on the website; do the same here so the shapes match exactly. */
 const plain = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
+/** A server or a saved copy from before goals has none of these. */
+const withGoals = (s: AppState): AppState => (s.goals ? s : { ...s, goals: [], habits: s.habits.map((h) => ({ ...h, goalId: h.goalId ?? null })) });
+
 /** What Today showed last time, drawn instantly on launch while the real answer loads. */
-export const cachedState = (today: string) => readSnapshot(today);
+export const cachedState = (today: string) => {
+  const s = readSnapshot(today);
+  return s && withGoals(s);
+};
 
 export async function fetchState(today: string, signal?: AbortSignal): Promise<AppState> {
-  const state = await loadFresh(today, signal);
+  const state = withGoals(await loadFresh(today, signal));
   writeSnapshot(state);
   return state;
 }
 
 async function loadFresh(today: string, signal?: AbortSignal): Promise<AppState> {
-  if (!isLocal()) return apiJSON<AppState>(`/api/state?today=${encodeURIComponent(today)}`, { signal });
+  if (!isLocal()) return readTwice((ms) => apiJSON<AppState>(`/api/state?today=${encodeURIComponent(today)}`, { signal }, ms));
   return plain(await loadState(await localDb(), { id: LOCAL_USER_ID, ...LOCAL_USER }, today));
 }
 

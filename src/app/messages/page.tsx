@@ -5,14 +5,14 @@ import { Suspense } from "react";
 import { LegalPage } from "@/components/legal/legal-page";
 import { db, schema } from "@/db";
 import { TOPIC_LABELS, type ContactTopic } from "@/lib/contact";
-import { isOwnerEmail } from "@/server/owner";
+import { isOwner } from "@/server/owner";
 import { getSessionUser } from "@/server/session";
 import { MessageRow } from "./message-row";
 
 export const metadata: Metadata = { title: "Messages", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-/** The owner's inbox of contact-form messages (OWNER_EMAILS). Everyone else gets a 404. */
+/** The owner's inbox of contact-form messages (OWNER_USER_IDS). Everyone else gets a 404. */
 export default function MessagesPage() {
   return (
     <LegalPage title="Messages">
@@ -27,8 +27,8 @@ const when = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: 
 
 async function Inbox() {
   const user = await getSessionUser();
-  if (!user) redirect("/sign-in");
-  if (!isOwnerEmail(user.email)) notFound();
+  if (!user) redirect("/sign-in?ended=1");
+  if (!isOwner(user.id)) notFound();
   const t = schema.contactMessage;
   const rows = await db.select().from(t).orderBy(desc(t.createdAt)).limit(200);
   const unread = rows.filter((r) => !r.readAt).length;

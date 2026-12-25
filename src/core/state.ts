@@ -1,8 +1,8 @@
-import { and, asc, eq, gte, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, exists, gte, isNotNull, isNull, or, sql } from "drizzle-orm";
 import * as s from "@/db/schema";
 import { addDays, monthKey, prevMonthKey, type ISODate } from "@/lib/dates";
 import { FIXED_HABITS, HISTORY_DAYS } from "@/lib/habits";
-import type { AppState, FixedHabit } from "@/lib/types";
+import type { AppState, FixedHabit, GoalOutcome } from "@/lib/types";
 import type { Db } from "./db";
 
 /** Everything one person's screens need, scoped to their id. The server and the phone both answer with this. */
@@ -10,12 +10,12 @@ export async function loadState(db: Db, user: { id: string; name: string; email:
   await ensureFixedHabits(db, user.id, today);
   const since = addDays(today, -HISTORY_DAYS);
   const month = monthKey(today);
-  const [habits, checks, floors, focus, quotas, borrows, usage, removals] = await Promise.all([
+  const [habits, checks, floors, focus, quotas, borrows, usage, removals, goals] = await Promise.all([
     db
       .select({
         id: s.habit.id, name: s.habit.name, full: s.habit.full, min: s.habit.min, days: s.habit.days,
         reminder: s.habit.reminder, focus: s.habit.focus, position: s.habit.position,
-        startedOn: s.habit.startedOn, archivedOn: s.habit.archivedOn, fixed: s.habit.fixed,
+        startedOn: s.habit.startedOn, archivedOn: s.habit.archivedOn, fixed: s.habit.fixed, goalId: s.habit.goalId,
       })
       .from(s.habit)
       .where(and(eq(s.habit.userId, user.id), or(isNull(s.habit.archivedOn), gte(s.habit.archivedOn, since))))
@@ -23,7 +23,12 @@ export async function loadState(db: Db, user: { id: string; name: string; email:
     db
       .select({ habitId: s.checkIn.habitId, date: s.checkIn.date, kind: s.checkIn.kind })
       .from(s.checkIn)
-      .where(and(eq(s.checkIn.userId, user.id), gte(s.checkIn.date, since))),
+      // Recent days for everything, plus an open goal's own habits back to its first day (a goal can run longer).
+      .where(and(eq(s.checkIn.userId, user.id), or(
+        gte(s.checkIn.date, since),
+        exists(db.select({ one: sql`1` }).from(s.habit).innerJoin(s.goal, eq(s.goal.id, s.habit.goalId))
+          .where(and(eq(s.habit.id, s.checkIn.habitId), eq(s.goal.userId, user.id), isNull(s.goal.outcome), gte(s.checkIn.date, s.goal.startedOn)))),
+      ))),
     db
       .select({ date: s.floorDay.date })
       .from(s.floorDay)
@@ -46,10 +51,15 @@ export async function loadState(db: Db, user: { id: string; name: string; email:
       .from(s.quotaUsage)
       .where(and(eq(s.quotaUsage.userId, user.id), gte(s.quotaUsage.date, `${prevMonthKey(month)}-01`))),
     db
-      .select({ app: s.quotaRemoval.app, package: s.quotaRemoval.package, removedOn: s.quotaRemoval.removedOn })
+      .select({ app: s.quotaRemoval.app, package: s.quotaRemoval.package, monthlyMinutes: s.quotaRemoval.monthlyMinutes, removedOn: s.quotaRemoval.removedOn })
       .from(s.quotaRemoval)
       .where(eq(s.quotaRemoval.userId, user.id))
       .orderBy(asc(s.quotaRemoval.createdAt)),
+    db
+      .select({ id: s.goal.id, name: s.goal.name, startedOn: s.goal.startedOn, endsOn: s.goal.endsOn, outcome: s.goal.outcome, closedOn: s.goal.closedOn })
+      .from(s.goal)
+      .where(eq(s.goal.userId, user.id))
+      .orderBy(asc(s.goal.endsOn), asc(s.goal.createdAt)),
   ]);
   return {
     user: { name: user.name, email: user.email },
@@ -62,6 +72,7 @@ export async function loadState(db: Db, user: { id: string; name: string; email:
     borrows,
     usage,
     quotaRemovals: removals,
+    goals: goals.map((g) => ({ ...g, outcome: g.outcome as GoalOutcome | null })),
   };
 }
 

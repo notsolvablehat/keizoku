@@ -6,6 +6,7 @@ import { Button } from "./arc/button/button";
 import { EmptyState } from "./arc/empty-state/empty-state";
 import { Skeleton } from "./arc/skeleton/skeleton";
 import { Dock } from "./dock";
+import { GoalQuestion } from "./goals/goal-question";
 
 /** Every signed-in screen: a phone-width column with the floating dock. */
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -13,6 +14,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto min-h-dvh max-w-md">
       {children}
+      <GoalQuestion />
       <Dock anchors={data ? ownHabits(data.habits).length : 0} quotas={data?.quotas.length ?? 0} />
     </div>
   );

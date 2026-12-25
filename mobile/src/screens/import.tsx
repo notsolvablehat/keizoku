@@ -6,9 +6,10 @@ import { Button } from "@/components/arc/button/button";
 import { LOCAL_USER_ID } from "@/core/db";
 import { backupSummary, hasOwnData, importData, parseBackup, type KeizokuBackup } from "@/core/transfer";
 import { APP_HOME } from "@/lib/site";
-import { signOut } from "../auth-client";
+import { PasswordField } from "@/components/arc/password-field/password-field";
+import { deleteAccount, signOut } from "../auth-client";
 import { BIG_REQUEST_MS } from "@/lib/timed-fetch";
-import { api, apiJSON } from "../data/remote";
+import { apiJSON } from "../data/remote";
 import { localDb } from "../db/local";
 import { update, useApp } from "../state";
 import { useResetData } from "./reset";
@@ -33,6 +34,8 @@ export function ImportScreen() {
   const { mode, user } = useApp();
   const email = user?.email;
   const [step, setStep] = useState<Step>({ kind: "loading" });
+  const [password, setPassword] = useState("");
+  const [wrong, setWrong] = useState<string | null>(null);
 
   const copy = async (backup: KeizokuBackup) => {
     setStep({ kind: "copying" });
@@ -71,10 +74,13 @@ export function ImportScreen() {
   };
 
   const deleteServerCopy = async (backup: KeizokuBackup) => {
+    setWrong(null);
+    if (!password) return setWrong("Type your password to confirm.");
     setStep({ kind: "deleting", backup });
-    const res = await api("/api/m/delete-account", { method: "POST", body: JSON.stringify({ confirm: "delete" }) }).catch(() => null);
-    if (!res?.ok) {
-      return setStep({ kind: "error", message: "Couldn't delete the account. Your phone copy is safe; you can delete the account later on Keizoku's website." });
+    const res = await deleteAccount(password);
+    if (!res.ok) {
+      setWrong(res.error);
+      return setStep({ kind: "confirm-delete", backup });
     }
     await finish(false);
   };
@@ -137,6 +143,8 @@ export function ImportScreen() {
           <Alert tone="warning" title="After this, your habits live only on this phone.">
             If the phone is lost or the app is uninstalled, they&apos;re gone, unless you export backups.
           </Alert>
+          <PasswordField label="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          {wrong && <Alert tone="danger" title={wrong} />}
           <div className="mt-2 grid grid-cols-2 gap-2">
             <Button variant="ghost" disabled={step.kind === "deleting"} onClick={() => setStep({ kind: "done", backup: step.backup })}>Keep it</Button>
             <Button variant="danger" loading={step.kind === "deleting"} onClick={() => void deleteServerCopy(step.backup)}>Delete account</Button>

@@ -22,7 +22,37 @@ function latestBundle(): number {
 export default defineConfig(({ mode }) => ({
   root: here("."),
   publicDir: here("../public"),
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      // Only the app's own files run, and it can only talk to Keizoku's server. Inline scripts stay allowed:
+      // the theme check in index.html, and Capacitor's bridge on older WebViews.
+      name: "keizoku-csp",
+      apply: "build",
+      transformIndexHtml: () => [
+        {
+          tag: "meta",
+          injectTo: "head-prepend",
+          attrs: {
+            "http-equiv": "Content-Security-Policy",
+            content: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob:",
+              "font-src 'self' data:",
+              "worker-src 'self' blob:",
+              `connect-src 'self' data: blob: ${process.env.VITE_SERVER_URL ?? "http://10.0.2.2:3000"}`,
+              "object-src 'none'",
+              "base-uri 'none'",
+              "form-action 'none'",
+            ].join("; "),
+          },
+        },
+      ],
+    },
+  ],
   resolve: {
     alias: [
       { find: /^@\/data\/source$/, replacement: here("./src/data/source.ts") },

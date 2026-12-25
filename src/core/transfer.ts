@@ -15,8 +15,8 @@ export type KeizokuBackup = {
   format: "keizoku-backup";
   version: 1;
   exportedAt: string;
-  /** quotaUsage arrived with app counting; older backups have none. */
-  data: { habits: Row[]; checkIns: Row[]; floorDays: Row[]; focusSessions: Row[]; quotas: Row[]; quotaBorrows: Row[]; quotaUsage?: Row[]; quotaRemovals?: Row[] };
+  /** quotaUsage arrived with app counting, and goals later; older backups have none. */
+  data: { habits: Row[]; checkIns: Row[]; floorDays: Row[]; focusSessions: Row[]; quotas: Row[]; quotaBorrows: Row[]; quotaUsage?: Row[]; quotaRemovals?: Row[]; goals?: Row[] };
 };
 
 /** Drops the owner column; the importer sets its own. */
@@ -27,7 +27,7 @@ const strip = (row: Row) => {
 };
 
 export async function exportData(db: Db, userId: string): Promise<KeizokuBackup> {
-  const [habits, checkIns, floorDays, focusSessions, quotas, quotaBorrows, quotaUsage, quotaRemovals] = await Promise.all([
+  const [habits, checkIns, floorDays, focusSessions, quotas, quotaBorrows, quotaUsage, quotaRemovals, goals] = await Promise.all([
     db.select().from(s.habit).where(eq(s.habit.userId, userId)),
     db.select().from(s.checkIn).where(eq(s.checkIn.userId, userId)),
     db.select().from(s.floorDay).where(eq(s.floorDay.userId, userId)),
@@ -36,6 +36,7 @@ export async function exportData(db: Db, userId: string): Promise<KeizokuBackup>
     db.select().from(s.quotaBorrow).where(eq(s.quotaBorrow.userId, userId)),
     db.select().from(s.quotaUsage).where(eq(s.quotaUsage.userId, userId)),
     db.select().from(s.quotaRemoval).where(eq(s.quotaRemoval.userId, userId)),
+    db.select().from(s.goal).where(eq(s.goal.userId, userId)),
   ]);
   // A JSON round trip turns Dates into ISO strings, so the file is plain data.
   return JSON.parse(
@@ -52,17 +53,18 @@ export async function exportData(db: Db, userId: string): Promise<KeizokuBackup>
         quotaBorrows: quotaBorrows.map(strip),
         quotaUsage: quotaUsage.map(strip),
         quotaRemovals: quotaRemovals.map(strip),
+        goals: goals.map(strip),
       },
     }),
   ) as KeizokuBackup;
 }
 
-const rows = z.array(z.record(z.string(), z.unknown())).max(200_000);
+const rows = z.array(z.record(z.string(), z.unknown())).max(20_000);
 const backupSchema = z.object({
   format: z.literal("keizoku-backup"),
   version: z.literal(1),
   exportedAt: z.string(),
-  data: z.object({ habits: rows, checkIns: rows, floorDays: rows, focusSessions: rows, quotas: rows, quotaBorrows: rows, quotaUsage: rows.optional(), quotaRemovals: rows.optional() }),
+  data: z.object({ habits: rows.max(500), checkIns: rows, floorDays: rows, focusSessions: rows, quotas: rows.max(100), quotaBorrows: rows, quotaUsage: rows.optional(), quotaRemovals: rows.optional(), goals: rows.max(500).optional() }),
 });
 
 /** Checks that a file or request body is a Keizoku backup. Throws UserError otherwise. */
@@ -84,7 +86,8 @@ export async function hasOwnData(db: Db, userId: string): Promise<boolean> {
 }
 
 const pick = (row: Row, keys: string[]) => Object.fromEntries(keys.filter((k) => k in row).map((k) => [k, row[k]]));
-const HABIT = ["id", "name", "full", "min", "days", "reminder", "focus", "position", "startedOn", "archivedOn", "fixed", "createdAt"];
+const HABIT = ["id", "name", "full", "min", "days", "reminder", "focus", "position", "startedOn", "archivedOn", "fixed", "goalId", "createdAt"];
+const GOAL = ["id", "name", "startedOn", "endsOn", "outcome", "closedOn", "createdAt"];
 const CHECK = ["habitId", "date", "kind", "createdAt"];
 const FOCUS = ["id", "habitId", "date", "minutes", "createdAt"];
 const QUOTA = ["id", "app", "package", "monthlyMinutes", "startedOn", "strict", "raisedMinutes", "raisedFrom", "createdAt"];
@@ -121,6 +124,7 @@ export async function importData(db: Db, userId: string, backup: KeizokuBackup, 
     }
     // Habits and quotas cascade to their check-ins, focus sessions and borrows.
     await tx.delete(s.habit).where(eq(s.habit.userId, userId));
+    await tx.delete(s.goal).where(eq(s.goal.userId, userId)); // after the habits that point at it
     await tx.delete(s.quota).where(eq(s.quota.userId, userId));
     await tx.delete(s.floorDay).where(eq(s.floorDay.userId, userId));
     await tx.delete(s.quotaRemoval).where(eq(s.quotaRemoval.userId, userId));
@@ -129,7 +133,10 @@ export async function importData(db: Db, userId: string, backup: KeizokuBackup, 
       // Batches keep each statement well under Postgres's parameter limit.
       for (let i = 0; i < list.length; i += 500) await tx.insert(table).values(list.slice(i, i + 500) as never).onConflictDoNothing();
     };
-    await insert(s.habit, d.habits.map((r) => prep(r, HABIT, ["id"])));
+    const goalIds = new Set((d.goals ?? []).map((g) => g.id));
+    await insert(s.goal, (d.goals ?? []).map((r) => prep(r, GOAL, ["id"])));
+    // A habit whose goal isn't in the file keeps going without one.
+    await insert(s.habit, d.habits.map((r) => prep({ ...r, goalId: goalIds.has(r.goalId) ? r.goalId : null }, HABIT, ["id", "goalId"])));
     await insert(s.checkIn, d.checkIns.map((r) => prep(r, CHECK, ["habitId"])));
     await insert(s.floorDay, d.floorDays.map((r) => prep(r, ["date"], [])));
     await insert(s.focusSession, d.focusSessions.map((r) => prep(r, FOCUS, ["id", "habitId"])));

@@ -16,6 +16,8 @@ export const habitInput = z.object({
   days: z.number().int().min(1).max(127),
   reminder: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(),
   focus: z.boolean(),
+  /** The goal it works towards; null for none. Left out (older apps): stays as it is. */
+  goalId: z.uuid().nullable().optional(),
   today: isoDate,
   /** Set when the person saw the over-five sheet and chose to add it anyway. */
   overLimit: z.boolean().optional(),
@@ -44,6 +46,10 @@ export const mutations = {
     entries: z.array(z.object({ quotaId: z.uuid(), date: isoDate, minutes: z.number().int().min(0).max(1440) })).min(1).max(400),
   }),
   deleteQuota: z.object({ id: z.uuid(), today: isoDate }),
+  /** A new goal, or (with an id) a new name or date for an open one. */
+  saveGoal: z.object({ id: z.uuid().optional(), name: z.string().trim().min(1).max(60), endsOn: isoDate, today: isoDate }),
+  /** The answer to "Did you get there?" Its habits stay. */
+  closeGoal: z.object({ id: z.uuid(), outcome: z.enum(["reached", "dropped"]), today: isoDate }),
   /** 15 more minutes now, 30 fewer next month. */
   borrowQuota: z.object({ id: z.uuid(), today: isoDate }),
 } as const;

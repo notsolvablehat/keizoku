@@ -9,6 +9,9 @@ import { APP_HOME } from "@/lib/site";
 export function proxy(request: NextRequest) {
   const signedIn = Boolean(getSessionCookie(request));
   const path = request.nextUrl.pathname;
+  // The server found the session ended (a password reset elsewhere, a deleted account) though the cookie is still
+  // here. Show sign-in, or the two pages would send each other back and forth forever.
+  if (path === "/sign-in" && request.nextUrl.searchParams.has("ended")) return NextResponse.next();
   if (path === "/" || path === "/sign-in" || path === "/sign-up") {
     return signedIn ? NextResponse.redirect(new URL(APP_HOME, request.url)) : NextResponse.next();
   }
@@ -17,5 +20,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/sign-in", "/sign-up", "/today", "/week", "/history", "/habits/:path*", "/quotas/:path*", "/focus", "/messages"],
+  matcher: ["/", "/sign-in", "/sign-up", "/today", "/week", "/history", "/habits/:path*", "/quotas/:path*", "/goals/:path*", "/focus", "/messages"],
 };

@@ -13,7 +13,7 @@ const TABS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/habits", label: "Habits", icon: ListChecks },
 ];
 
-const FULL_SCREEN = ["/habits/new", "/habits/edit", "/quotas/new", "/focus"];
+const FULL_SCREEN = ["/habits/new", "/habits/edit", "/quotas/new", "/goals", "/focus"];
 
 /**
  * The floating dock: uiarc's ExpandingButtonGroup as a tab bar (the current page shows its label and a lime icon), and the
@@ -66,7 +66,7 @@ export function Dock({ anchors, quotas }: { anchors: number; quotas: number }) {
 
 function AddRow({ title, sub, icon: I, onGo }: { title: string; sub: string; icon: LucideIcon; onGo: () => void }) {
   return (
-    <Button variant="secondary" size="lg" onClick={onGo} className="!h-auto !min-h-16 !w-full !justify-start !px-3.5 !py-2.5 [&>span]:!w-full">
+    <Button variant="secondary" size="lg" onClick={onGo} className="!h-auto !min-h-16 !w-full !justify-start !px-3.5 !py-2.5 row-button">
       <span className="flex w-full items-center gap-3 text-left">
         <span className="grid size-10 flex-none place-items-center rounded-xl bg-(--accent-subtle) text-(--accent)">
           <I size={20} aria-hidden="true" />

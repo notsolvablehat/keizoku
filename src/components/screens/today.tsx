@@ -1,37 +1,30 @@
 "use client";
-import { ChevronRight, Play } from "lucide-react";
+import { ChevronRight, Flag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppState, useMutate } from "@/data/client";
 import { tapCelebrate } from "@/data/feel";
 import { headlineFor } from "@/lib/copy";
 import { longDay, monthKey } from "@/lib/dates";
-import { indexChecks, missedYesterday, nextUp, ownHabits, todayList } from "@/lib/habits";
+import { indexChecks, missedYesterday, ownHabits, todayList } from "@/lib/habits";
 import { formatMinutes, poolForMonth } from "@/lib/quota";
-import type { CheckKind, Habit } from "@/lib/types";
+import { daysLeft, groupByGoal, isWaiting, openGoals, timeUp } from "@/lib/goals";
 import { Alert } from "../arc/alert/alert";
-import { Badge } from "../arc/badge/badge";
 import { Button } from "../arc/button/button";
-import { Card } from "../arc/card/card";
 import { EmptyState } from "../arc/empty-state/empty-state";
-import { Gauge } from "../arc/gauge/gauge";
 import { LoadState } from "../app-shell";
+import { DayRing } from "../day-ring";
 import { HelpTip } from "../help-tip";
 import { Lottie } from "../lottie";
-import { useToast } from "../toast";
-
-export const formatTime = (hhmm: string) => {
-  const [h, m] = hhmm.split(":").map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
-};
+import { useChecklist } from "../habit-checklist";
 
 export function TodayScreen() {
   const { data, error, refetch } = useAppState();
   const { run } = useMutate();
-  const toast = useToast();
   const router = useRouter();
   const [seed] = useState(() => Math.random());
   const [party, setParty] = useState(0);
+  const checklist = useChecklist(data);
 
   const view = useMemo(() => {
     if (!data) return null;
@@ -41,7 +34,7 @@ export function TodayScreen() {
       list,
       done: list.filter((r) => r.kind === "full" || r.kind === "min").length,
       total: list.length,
-      next: nextUp(data.habits, idx, data.today),
+      left: list.filter((r) => r.kind === null).length,
       missed: missedYesterday(data.habits, idx, data.today),
       floor: data.floorDays.includes(data.today),
     };
@@ -59,17 +52,9 @@ export function TodayScreen() {
   }, [view]);
 
   if (!data || !view) return <LoadState error={error} retry={() => refetch()} />;
-  const { list, done, total, next, missed, floor } = view;
+  const { list, done, total, left, missed, floor } = view;
   const today = data.today;
 
-  const mark = async (h: Habit, kind: CheckKind) => {
-    const res = await run("checkIn", { habitId: h.id, date: today, kind });
-    if (!res.ok) return toast.fail(res.error);
-    toast.say(kind === "full" ? `${h.name} done` : kind === "min" ? `Minimum done for ${h.name}` : `${h.name} marked as missed. Tomorrow counts.`, {
-      label: "Undo",
-      run: () => void run("undoCheckIn", { habitId: h.id, date: today }),
-    });
-  };
   if (data.habits.every((h) => h.archivedOn)) {
     return (
       <main className="pt-safe pb-dock flex flex-col items-center gap-2 px-6">
@@ -85,6 +70,8 @@ export function TodayScreen() {
   }
 
   const quota = data.quotas[0];
+  const { groups, rest } = groupByGoal(list, data.goals);
+  const waiting = openGoals(data.goals).filter((g) => isWaiting(g, today));
   return (
     <main className="pt-safe pb-dock relative flex flex-col gap-4 px-5">
       <div className="flex items-center justify-between">
@@ -113,90 +100,72 @@ export function TodayScreen() {
         </span>
       </div>
 
-      {missed && next && (
-        <Alert tone="warning" title="You missed yesterday.">
-          {/* uiarc's Alert wraps its content in a <p>: inline elements only. */}
-          <span className="flex flex-col gap-2.5">
-            <span>Don&apos;t miss twice. One minimum saves the chain.</span>
-            <Button variant="primary" onClick={() => mark(next, "min")} className="self-start">
-              Do {next.name}&apos;s minimum now
-            </Button>
-          </span>
-        </Alert>
-      )}
-
       {/* A plain heading: headlines run to two lines on phones, and uiarc's TextMorph is single-line only. */}
       <h1 className="text-[28px] leading-tight font-bold tracking-tight text-balance">{headlineFor(done, total, seed, floor)}</h1>
 
-      <div className="flex flex-col items-center gap-1">
-        <Gauge
-          value={done}
-          max={Math.max(total, 1)}
-          label="Habits done today"
-          tone={floor ? "warning" : "accent"}
-          size={196}
-          hideCaption
-          readout={<span className="text-5xl font-bold">{done}<span className="text-(--text-muted)">/{total}</span></span>}
-        />
-        <span className="-mt-4 text-[13px] text-(--text-secondary)">{floor ? "easy day" : "done today"}</span>
-      </div>
+      {total > 0 && <DayRing done={done} total={total} easy={floor} />}
 
-      {next ? (
-        <Card
-          title={next.name}
-          description={floor || !next.full ? `Minimum: ${next.min}` : `${next.full}, or ${next.min.charAt(0).toLowerCase()}${next.min.slice(1)}`}
-          meta={<span className="font-semibold tracking-[0.06em] text-(--accent) uppercase">Next up</span>}
-          status={next.reminder ? formatTime(next.reminder) : "Anytime"}
-          aria-label="Next up"
+      {missed && left > 0 && (
+        <Alert tone="warning" title="You missed yesterday.">
+          Don&apos;t miss twice. Even the tiny versions save the chain.
+        </Alert>
+      )}
+
+      {waiting.map((g) => (
+        <button
+          key={g.id}
+          type="button"
+          onClick={() => router.push(`/goals/end?id=${g.id}`)}
+          className="flex min-h-[68px] items-center gap-3 rounded-2xl bg-(--foreground) px-3.5 py-3 text-left text-(--background)"
         >
-          <div className="mt-3 flex flex-col gap-2">
-            <div className="flex gap-2">
-              {!floor && next.full && (
-                <Button variant="accent" size="lg" className="flex-1" onClick={() => mark(next, "full")}>Done</Button>
-              )}
-              <Button
-                variant={!floor && next.full ? "secondary" : "accent"}
-                size="lg"
-                className="flex-1"
-                onClick={() => mark(next, "min")}
-              >
-                Did the minimum
-              </Button>
-            </div>
-            <Button variant="ghost" size="sm" onClick={() => mark(next, "missed")} className="self-center !text-(--text-muted)">
-              I didn&rsquo;t do it today
-            </Button>
-            {next.focus && !floor && (
-              <Button variant="ghost" onClick={() => router.push(`/focus?habit=${next.id}`)}>
-                <Play size={16} className="text-(--accent)" aria-hidden="true" />
-                Start a 25-min focus
-              </Button>
-            )}
+          <Flag size={20} className="flex-none" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">{g.name}: did you get there?</span>
+            <span className="block text-[13px] opacity-75">{timeUp(g)}. Tap to answer.</span>
+          </span>
+          <ChevronRight size={18} className="flex-none" aria-hidden="true" />
+        </button>
+      ))}
+
+      {/* One card per goal, nearest date first, then everything without an end date. No goals: one plain list. */}
+      {groups.map(({ goal, items }) => (
+        <section key={goal.id} aria-label={goal.name} className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface)">
+          <button
+            type="button"
+            onClick={() => router.push(`/goals?id=${goal.id}&from=today`)}
+            className="flex min-h-12 w-full items-center gap-2.5 px-4 text-left active:bg-(--surface-muted)"
+          >
+            <Flag size={16} className="flex-none" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{goal.name}</span>
+            <span className="flex-none text-[13px] text-(--text-secondary)">{daysLeft(goal, today)}</span>
+          </button>
+          <ul>{items.map((r) => checklist.row(r, { inCard: true }))}</ul>
+        </section>
+      ))}
+      {groups.length > 0 && rest.length > 0 && (
+        <section aria-label="Every day" className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface)">
+          <div className="flex min-h-12 items-center justify-between gap-3 px-4">
+            <span className="text-[15px] font-semibold">Every day</span>
+            <span className="text-[13px] text-(--text-secondary)">No end date</span>
           </div>
-        </Card>
-      ) : total > 0 && done === total ? (
+          <ul>{rest.map((r) => checklist.row(r, { inCard: true }))}</ul>
+        </section>
+      )}
+      {groups.length === 0 && list.length > 0 && (
+        <ul className="flex flex-col gap-2" aria-label="Today's habits">
+          {list.map((r) => checklist.row(r))}
+        </ul>
+      )}
+
+      {total > 0 && done === total ? (
         <Alert tone="success" title="All done.">
           Every habit done today. Phone down, lights off. Tomorrow starts tonight.
         </Alert>
-      ) : total > 0 ? (
+      ) : total > 0 && left === 0 ? (
         <Alert tone="info" title="That's today.">
           {done} of {total} done. A miss is fine; two in a row isn&rsquo;t. Tomorrow, get the missed ones in, even the tiny version.
         </Alert>
       ) : null}
-
-      {list.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <div className="text-[13px] text-(--text-secondary)">Today so far</div>
-          <div className="flex flex-wrap gap-2">
-            {list.every((r) => !r.kind) && <Badge pill>Nothing yet</Badge>}
-            {list.filter((r) => r.kind).map(({ habit, kind }) => (
-              <Badge key={habit.id} pill size="lg" tone={kind === "full" ? "success" : "neutral"} className={kind === "missed" ? "line-through opacity-60" : undefined}>
-                {habit.name}{kind === "min" ? " (minimum)" : kind === "missed" ? " (missed)" : ""}
-              </Badge>
-            ))}
-          </div>
-        </div>
-      )}
 
       {ownHabits(data.habits).length === 0 && (
         <Button variant="accent" size="lg" onClick={() => router.push("/habits/new")}>
@@ -205,13 +174,15 @@ export function TodayScreen() {
       )}
 
       {quota && (
-        <Button variant="secondary" onClick={() => router.push("/quotas")} className="!justify-between [&>span]:!w-full">
+        <Button variant="secondary" onClick={() => router.push("/quotas")} className="!justify-between row-button">
           <span className="flex w-full items-center justify-between">
             <span>{quota.app}: {formatMinutes(poolForMonth(quota, data.borrows, monthKey(today)))} this month</span>
             <ChevronRight size={16} className="text-(--text-muted)" aria-hidden="true" />
           </span>
         </Button>
       )}
+
+      {checklist.sheet}
 
       {party > 0 && (
         <Lottie

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { applyUndo, errorMessage, runMutation, type MutationResult } from "@/core/mutations";
 import { db } from "@/db";
 import type { MutationName } from "@/lib/validate";
+import { logError } from "./log";
 import { makeUndoToken, readUndoToken, UndoRejected } from "./undo";
 
 const FAILED = "Something went wrong. Please try again.";
@@ -15,7 +16,7 @@ export async function serveMutation(name: MutationName, userId: string, raw: unk
     const out: MutationResult = { ok: true, ...(r.id ? { id: r.id } : {}) };
     return r.steps.length ? { ...out, undo: makeUndoToken(userId, r.steps) } : out;
   } catch (err) {
-    console.error(`Mutation ${name} failed`, err);
+    logError(`Mutation ${name}`, err);
     return { ok: false, error: FAILED };
   }
 }
@@ -33,7 +34,7 @@ export async function serveUndo(userId: string, raw: unknown): Promise<MutationR
     if (err instanceof UndoRejected) return { ok: false, error: err.message };
     const msg = errorMessage(err);
     if (msg) return { ok: false, error: msg };
-    console.error("Undo failed", err);
+    logError("Undo", err);
     return { ok: false, error: FAILED };
   }
 }

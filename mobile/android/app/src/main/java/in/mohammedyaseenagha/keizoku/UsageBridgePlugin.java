@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.Process;
 import android.provider.Settings;
 import android.util.Base64;
+import android.view.WindowManager;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -182,6 +183,18 @@ public class UsageBridgePlugin extends Plugin {
         Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         getContext().startActivity(i);
         call.resolve();
+    }
+
+    /** App lock on: the recent-apps list doesn't show Keizoku's screen. Below Android 13 this also blocks screenshots. */
+    @PluginMethod
+    public void hideInRecents(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) getActivity().setRecentsScreenshotEnabled(!on);
+            else if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            call.resolve();
+        });
     }
 
     /** Where the lock screen asked the app to go (its Borrow button), once. */

@@ -1,9 +1,9 @@
 "use client";
 import { CircleHelp } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "./arc/popover/popover";
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "./arc/popover/popover";
 
 /** A (?) beside a label that opens a short note (uiarc Popover). Esc or a tap outside closes it. */
-export function HelpTip({ title, label, children }: { title: string; label?: string; children: React.ReactNode }) {
+export function HelpTip({ title, label, dismiss, children }: { title: string; label?: string; /** A closing button, such as "Got it". */ dismiss?: string; children: React.ReactNode }) {
   return (
     <Popover>
       <PopoverTrigger
@@ -15,6 +15,7 @@ export function HelpTip({ title, label, children }: { title: string; label?: str
       <PopoverContent className="flex w-[min(18rem,calc(100vw-40px))] flex-col gap-1">
         <span className="text-sm font-semibold">{title}</span>
         <span className="text-[13px] leading-normal text-(--text-secondary)">{children}</span>
+        {dismiss && <PopoverClose className="-mb-2 flex min-h-11 items-center self-start text-sm font-semibold">{dismiss}</PopoverClose>}
       </PopoverContent>
     </Popover>
   );

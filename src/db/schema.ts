@@ -99,6 +99,34 @@ const userId = () =>
     .references(() => user.id, { onDelete: "cascade" });
 
 /**
+ * Something the person works towards until a date. Habits point at it (habit.goalId), optionally. `outcome` is
+ * empty while it's open, then "reached" or "dropped" with the day it was answered. Goals are closed, not deleted.
+ */
+export const goal = pgTable(
+  "goal",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: userId(),
+    name: text().notNull(),
+    startedOn: date({ mode: "string" }).notNull(),
+    /** The last day; it still counts. The question comes the day after. */
+    endsOn: date({ mode: "string" }).notNull(),
+    outcome: text(),
+    closedOn: date({ mode: "string" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("goal_user_idx").on(t.userId),
+    // Lets habits point at (goal, owner), so no habit can join someone else's goal.
+    unique("goal_id_user_uq").on(t.id, t.userId),
+    check("goal_name_len", sql`char_length(${t.name}) between 1 and 60`),
+    check("goal_dates", sql`${t.endsOn} >= ${t.startedOn}`),
+    check("goal_outcome", sql`${t.outcome} is null or ${t.outcome} in ('reached', 'dropped')`),
+    check("goal_closed", sql`(${t.outcome} is null) = (${t.closedOn} is null)`),
+  ],
+);
+
+/**
  * A habit. `days` is a 7-bit mask, bit 0 = Monday … bit 6 = Sunday (127 = every day).
  * `startedOn` / `archivedOn` bound the days it counts for, so history stays true after edits.
  */
@@ -118,10 +146,14 @@ export const habit = pgTable(
     archivedOn: date({ mode: "string" }),
     /** "wake" or "sleep": the two habits everyone has, which can be edited but never removed. */
     fixed: text(),
+    /** The goal it works towards, if any. */
+    goalId: uuid(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index("habit_user_idx").on(t.userId),
+    index("habit_goal_idx").on(t.goalId),
+    foreignKey({ name: "habit_goal_owner_fk", columns: [t.goalId, t.userId], foreignColumns: [goal.id, goal.userId] }),
     // Lets check-ins and focus sessions point at (habit, owner), so no row can join someone else's habit.
     unique("habit_id_user_uq").on(t.id, t.userId),
     uniqueIndex("habit_user_name_active_uq").on(t.userId, sql`lower(${t.name})`).where(sql`${t.archivedOn} is null`),

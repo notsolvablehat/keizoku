@@ -4,14 +4,14 @@ import {
   activeHabits,
   ownHabits,
   bestStreak, countsOn, currentStreak, dayProgress, describeDays, EVERY_DAY, heatLevel, heatmap, indexChecks,
-  isScheduledDay, missedYesterday, neverMissedTwiceSince, nextMilestone, nextUp,
+  isScheduledDay, missedYesterday, neverMissedTwiceSince, nextMilestone, todayList,
 } from "./habits";
 import type { CheckIn, Habit } from "./types";
 
 const TODAY = "2026-12-21"; // a Monday
 const h = (id: string, over: Partial<Habit> = {}): Habit => ({
   id, name: id, full: "full", min: "min", days: EVERY_DAY, reminder: null, focus: false, position: 0,
-  startedOn: "2026-11-01", archivedOn: null, fixed: null, ...over,
+  startedOn: "2026-11-01", archivedOn: null, fixed: null, goalId: null, ...over,
 });
 const checks = (habitIds: string[], dates: string[], kind: "full" | "min" = "min"): CheckIn[] =>
   dates.flatMap((date) => habitIds.map((habitId) => ({ habitId, date, kind })));
@@ -46,11 +46,9 @@ describe("a day", () => {
   it("asks nothing when no habit is scheduled", () => {
     expect(dayProgress([h("a", { days: 2 })], indexChecks([]), TODAY).kept).toBeNull();
   });
-  it("next up follows position and skips done ones", () => {
-    const hs = [h("b", { position: 1 }), h("a", { position: 0 })];
-    expect(nextUp(hs, indexChecks([]), TODAY)?.id).toBe("a");
-    expect(nextUp(hs, indexChecks(checks(["a"], [TODAY])), TODAY)?.id).toBe("b");
-    expect(nextUp(hs, indexChecks(checks(["a", "b"], [TODAY])), TODAY)).toBeNull();
+  it("lists every habit asked of today, in order, ticked or not", () => {
+    const hs = [h("b", { position: 1 }), h("a", { position: 0 }), h("tuesday", { days: 2 })];
+    expect(todayList(hs, indexChecks(checks(["a"], [TODAY])), TODAY).map((r) => [r.habit.id, r.kind])).toEqual([["a", "min"], ["b", null]]);
   });
 });
 

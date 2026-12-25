@@ -25,6 +25,7 @@ A day is kept when every habit planned for that day got at least its minimum. Da
 - Focus sessions: a timer for a habit, logged with the day.
 - History: streaks, best streak and a heatmap of the last few months.
 - Reminders at the time you pick, scheduled on the phone.
+- Optional goals with an end date (a week to two years): link habits to one, see each week, and get asked "did you get there?" the day after it ends.
 - Monthly app quotas: one pool of hours per app for the month. Borrowing from next month costs double.
 - A soft limit of five habits, so it stays doable.
 

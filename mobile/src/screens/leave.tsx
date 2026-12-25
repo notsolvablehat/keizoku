@@ -9,6 +9,7 @@ import { exportBackup, SAVE_FOLDER } from "../backup";
 import { clearLocalData } from "../db/local";
 import { clearPhoneExtras } from "../phone-extras";
 import { update, useApp } from "../state";
+import { clearQuotaLock } from "../usage";
 import { useResetData } from "./reset";
 
 /**
@@ -40,6 +41,7 @@ export const askToLeave = () => setOpen(true);
 export async function eraseThisPhone() {
   await clearLocalData();
   await clearPhoneExtras();
+  await clearQuotaLock();
 }
 
 /** The second step: are you sure, with a backup offered first. */

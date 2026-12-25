@@ -19,3 +19,13 @@ export function timedFetch(url: string, init: RequestInit = {}, ms = REQUEST_MS)
   else outer?.addEventListener("abort", () => stop.abort(outer.reason), { once: true });
   return fetch(url, { ...init, signal: stop.signal });
 }
+
+/** Reads only, never writes: one stuck for a few seconds is dropped and asked again, as a short network drop leaves it hanging. */
+export async function readTwice<T>(read: (ms: number) => Promise<T>, first = 5_000): Promise<T> {
+  try {
+    return await read(first);
+  } catch (err) {
+    if ((err as Error)?.message !== SLOW) throw err;
+    return read(REQUEST_MS);
+  }
+}

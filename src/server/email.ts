@@ -26,8 +26,9 @@ export async function sendEmail(to: string, subject: string, text: string, html:
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** The password-reset email: plain, with one link. Lime button on charcoal, like the app. */
-export async function sendPasswordReset(to: string, name: string, url: string) {
-  const hi = name ? `Hi ${name},` : "Hi,";
+export async function sendPasswordReset(to: string, url: string) {
+  // No name in it: whoever signed up chose the name, and it may not be the person who owns this address.
+  const hi = "Hi,";
   const text = `${hi}\n\nSomeone (hopefully you) asked to reset your Keizoku password. Open this link to choose a new one:\n\n${url}\n\nThe link works for one hour. If you didn't ask for this, ignore this email: your password stays the same.\n\nKeizoku`;
   const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#18181b;max-width:480px">
 <p>${escape(hi)}</p>

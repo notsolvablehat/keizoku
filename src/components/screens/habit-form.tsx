@@ -5,7 +5,8 @@ import { useState } from "react";
 import { useAppState, useMutate } from "@/data/client";
 import { ADDED_TOASTS, pick } from "@/lib/copy";
 import { activeHabits, DAY_NAMES, EVERY_DAY, HARD_LIMIT } from "@/lib/habits";
-import type { Habit } from "@/lib/types";
+import { openGoals } from "@/lib/goals";
+import type { AppState, Habit } from "@/lib/types";
 import { habitIssues, habitJoke, overLimitMessage, type FieldErrors } from "@/lib/validate";
 import { BottomSheet } from "../arc/bottom-sheet/bottom-sheet";
 import { Button } from "../arc/button/button";
@@ -17,10 +18,11 @@ import SegmentedControl from "../arc/segmented-control/segmented-control";
 import { Switch } from "../arc/switch/switch";
 import { TimePicker } from "../arc/time-picker/time-picker";
 import { LoadState } from "../app-shell";
+import { GoalLinkRow, GoalPickerSheet } from "../goals/goal-sheets";
 import { HelpTip } from "../help-tip";
 import { useToast } from "../toast";
 
-export function HabitFormScreen({ habitId }: { habitId?: string | null }) {
+export function HabitFormScreen({ habitId, goalId }: { habitId?: string | null; /** A new habit started from a goal's page. */ goalId?: string | null }) {
   const { data, error, refetch } = useAppState();
   const router = useRouter();
   if (!data) return <LoadState error={error} retry={() => refetch()} />;
@@ -37,14 +39,16 @@ export function HabitFormScreen({ habitId }: { habitId?: string | null }) {
     );
   }
   const others = activeHabits(data.habits).filter((h) => h.id !== habit?.id);
-  return <HabitForm key={habit?.id ?? "new"} habit={habit} others={others} today={data.today} />;
+  return <HabitForm key={habit?.id ?? "new"} habit={habit} others={others} data={data} startGoal={goalId ?? null} />;
 }
 
+const ORDINAL = ["", "1st", "2nd", "3rd", "4th", "5th"];
 const DAY_OPTIONS = DAY_NAMES.map((n, i) => ({ value: String(i), label: n.slice(0, 3) }));
 const maskToValues = (mask: number) => DAY_OPTIONS.filter((_, i) => (mask >> i) & 1).map((o) => o.value);
 const valuesToMask = (values: string[]) => values.reduce((m, v) => m | (1 << Number(v)), 0);
 
-function HabitForm({ habit, others, today }: { habit?: Habit; others: Habit[]; today: string }) {
+function HabitForm({ habit, others, data, startGoal }: { habit?: Habit; others: Habit[]; data: AppState; startGoal: string | null }) {
+  const today = data.today;
   const router = useRouter();
   const toast = useToast();
   const { run, undo, pending } = useMutate();
@@ -55,10 +59,14 @@ function HabitForm({ habit, others, today }: { habit?: Habit; others: Habit[]; t
   const [days, setDays] = useState(habit && habit.days !== EVERY_DAY ? habit.days : 31);
   const [reminder, setReminder] = useState<string | null>(habit?.reminder ?? null);
   const [focus, setFocus] = useState(habit?.focus ?? false);
+  // undefined until they choose: a habit of a finished goal stays as it is unless a new one is picked.
+  const [goalChoice, setGoalChoice] = useState<string | null | undefined>(habit ? undefined : startGoal ?? undefined);
+  const [goalSheet, setGoalSheet] = useState(false);
   const [shown, setShown] = useState(false);
   const [serverErrors, setServerErrors] = useState<FieldErrors>({});
   const [limitSheet, setLimitSheet] = useState(false);
 
+  const goal = openGoals(data.goals).find((g) => g.id === (goalChoice === undefined ? habit?.goalId : goalChoice));
   const mask = daily ? EVERY_DAY : days;
   const issues = { ...habitIssues({ name, full, min, days: mask }, others.map((h) => h.name)), ...serverErrors };
   const err = (k: keyof FieldErrors) => (shown ? issues[k] : undefined);
@@ -66,7 +74,8 @@ function HabitForm({ habit, others, today }: { habit?: Habit; others: Habit[]; t
   // Wake up and Bedtime are extra: the limit counts only habits the person added.
   const n = others.filter((h) => !h.fixed).length + 1;
   const limit = habit ? null : overLimitMessage(n);
-  const back = habit ? "/habits" : "/today";
+  // Started from a goal: go back to it.
+  const back = habit ? "/habits" : startGoal ? `/goals?id=${startGoal}` : "/today";
 
   const save = async (overLimit = false) => {
     setShown(true);
@@ -74,7 +83,7 @@ function HabitForm({ habit, others, today }: { habit?: Habit; others: Habit[]; t
     if (Object.keys(habitIssues({ name, full, min, days: mask }, others.map((h) => h.name))).length) return;
     if (limit && !overLimit) return setLimitSheet(true);
     const res = await run("saveHabit", {
-      id: habit?.id, name, full: full.trim() || null, min, days: mask, reminder, focus, today, overLimit,
+      id: habit?.id, name, full: full.trim() || null, min, days: mask, reminder, focus, goalId: goalChoice, today, overLimit,
     });
     if (!res.ok) {
       if (res.fields) setServerErrors(res.fields);
@@ -82,16 +91,17 @@ function HabitForm({ habit, others, today }: { habit?: Habit; others: Habit[]; t
       return toast.fail(res.error);
     }
     toast.say(habit ? `${name.trim()} saved` : pick(ADDED_TOASTS, Math.random()).replace("{name}", name.trim()));
-    router.push(habit ? "/habits" : "/today");
+    router.push(back);
   };
 
   const remove = async () => {
     if (!habit) return;
-    const res = await run("archiveHabit", { id: habit.id, today });
-    if (!res.ok) throw new Error(res.error);
-    const token = res.ok ? res.undo : undefined;
-    toast.say(`${habit.name} removed. Its history stays.`, token ? { label: "Undo", run: () => void undo(token) } : undefined);
+    // Leave straight away: the list already shows it gone. If the save fails, it comes back with the reason.
     router.push("/habits");
+    const res = await run("archiveHabit", { id: habit.id, today });
+    if (!res.ok) return toast.fail(res.error);
+    const token = res.undo;
+    toast.say(`${habit.name} removed. Its history stays.`, token ? { label: "Undo", run: () => void undo(token) } : undefined);
   };
 
   return (
@@ -101,7 +111,14 @@ function HabitForm({ habit, others, today }: { habit?: Habit; others: Habit[]; t
           <X size={22} aria-hidden="true" />
         </Button>
         <h1 className="text-[17px] font-bold">{habit ? "Edit habit" : "New habit"}</h1>
-        <span className="w-11 pr-2 text-right text-xs text-(--text-secondary)">{habit ? "" : `${Math.min(n, 99)} of 5`}</span>
+        {habit ? <span className="w-11" /> : (
+          <span className="flex items-center text-xs whitespace-nowrap text-(--text-secondary)">
+            {n} of 5
+            <HelpTip title={n <= 5 ? `This is your ${ORDINAL[n]} habit out of 5` : `This is habit number ${n}`} label={`What does ${n} of 5 mean?`} dismiss="Got it">
+              Fewer habits are easier to keep, so Keizoku suggests stopping at five. It&rsquo;s a nudge, not a wall: {n <= 5 ? "you can still add a sixth" : "you can still add this one"}. Wake up and Bedtime don&rsquo;t count.
+            </HelpTip>
+          </span>
+        )}
       </div>
 
       <form className="flex flex-1 flex-col gap-5 px-5 pt-3" onSubmit={(e) => { e.preventDefault(); void save(); }} noValidate>
@@ -115,6 +132,8 @@ function HabitForm({ habit, others, today }: { habit?: Habit; others: Habit[]; t
           disabled={!!habit?.fixed}
           description={habit?.fixed ? "Everyone has this one. Change its time and versions to fit your day." : joke ?? undefined}
         />
+
+        <GoalLinkRow goal={goal} data={data} onOpen={() => setGoalSheet(true)} />
 
         <Input
           label="Full version"
@@ -195,6 +214,8 @@ function HabitForm({ habit, others, today }: { habit?: Habit; others: Habit[]; t
           )}
         </div>
       </form>
+
+      <GoalPickerSheet open={goalSheet} onOpenChange={setGoalSheet} data={data} value={goal?.id ?? null} onPick={setGoalChoice} />
 
       <BottomSheet open={limitSheet} onOpenChange={setLimitSheet} title={limit?.title ?? "Too many habits"} detents={[0.5]}>
         <div className="flex flex-col gap-3.5 px-1 pb-2">

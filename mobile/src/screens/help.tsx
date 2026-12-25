@@ -7,6 +7,7 @@ const QA: [string, string][] = [
   ["How does the streak work?", "A day counts when every habit asked for that day is done, full or tiny. Days a habit isn't scheduled don't count against you."],
   ["Why “don't miss twice”?", "Missing one day is normal. Missing two in a row is how habits fade. If one slips, Keizoku nudges you the next day, half an hour before its time."],
   ["Why only five habits?", "A few habits stick; many sink. You can add more (up to 12), but Keizoku will raise an eyebrow."],
+  ["What are goals?", "Something you're working towards by a date, like running a 10k in three months. Link habits to it and Today groups them together. When the time is up, Keizoku asks if you got there. Goals are optional, and your habits stay whatever you answer."],
   ["Where are my habits kept?", "Either only on this phone, or in your Keizoku account so they're the same on the website. Settings › Storage & backup shows which, and moves them between the two."],
   ["How do reminders work?", "Each habit can have a time. Keizoku plans reminders on this phone, skips ones you've already done, and never sends anything to a server."],
   ["What are app limits?", "A monthly time budget for apps like Instagram. Counting your actual use comes with a later update; for now you can set them up."],

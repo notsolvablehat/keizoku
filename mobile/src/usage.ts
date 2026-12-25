@@ -49,7 +49,8 @@ export async function freshUsage(data: AppState): Promise<Usage[]> {
       if (date < q.startedOn) continue;
       const minutes = Math.min(1440, usage[q.package!]?.[date] ?? 0);
       const before = saved.get(`${q.id}|${date}`);
-      if (before === minutes || (before === undefined && minutes === 0)) continue;
+      // Only upwards: a phone with no record of that day (a second phone, a reinstall) can't hand time back.
+      if (minutes <= (before ?? 0)) continue;
       out.push({ quotaId: q.id, date, minutes });
     }
   }
@@ -62,6 +63,7 @@ type LockBridge = {
   setLimits(o: { limits: Limit[] }): Promise<void>;
   lockStatus(): Promise<{ enabled: boolean }>;
   openLockSettings(): Promise<void>;
+  hideInRecents(o: { on: boolean }): Promise<void>;
   takeRoute(): Promise<{ route: string | null }>;
 };
 type Limit = { quotaId: string; package: string; app: string; poolMinutes: number; usedMinutes: number; leftMinutes: number; since: number; resetAt: number; nextLeftMinutes: number };
@@ -74,6 +76,17 @@ export async function lockEnabled(): Promise<boolean> {
 }
 export const openLockSettings = () => LockBridge.openLockSettings();
 export const takeLockRoute = async () => (onAndroid() ? (await LockBridge.takeRoute().catch(() => ({ route: null }))).route : null);
+
+/** Keeps Keizoku's screen out of the recent-apps list while App lock is on. */
+export async function hideInRecents(on: boolean) {
+  if (onAndroid()) await LockBridge.hideInRecents({ on }).catch(() => undefined);
+}
+
+/** Unlocks every quota app and forgets the warnings: only when the quotas themselves are gone. */
+export async function clearQuotaLock() {
+  if (onAndroid()) await LockBridge.setLimits({ limits: [] }).catch(() => undefined);
+  await Preferences.remove({ key: WARNED });
+}
 
 /**
  * Tells the lock how many minutes each counted app has left right now, and what it gets when the month

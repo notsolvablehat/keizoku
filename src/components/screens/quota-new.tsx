@@ -67,9 +67,12 @@ function QuotaFlow({ quotas, today, preset, presetPackage, existing, removals, l
   // On the phone, a quota set on the website is linked to one of the phone's apps before it can count.
   const [linking, setLinking] = useState(linkFirst);
   const [custom, setCustom] = useState("");
-  const [hours, setHours] = useState(startHours);
   // Aggressive on purpose: a quota for an app whose quota was removed before can't be removed or raised.
-  const removedBefore = !existing && app ? removals.find((r) => r.app.toLowerCase() === app.toLowerCase() || (!!pkg && r.package === pkg)) : undefined;
+  const removedBefore = !existing && app ? removals.findLast((r) => r.app.toLowerCase() === app.toLowerCase() || (!!pkg && r.package === pkg)) : undefined;
+  // Coming back to an app: no more than it had before, or removing would be a way to raise it.
+  const cap = existing?.strict ? startHours : removedBefore ? Math.max(MIN_HOURS, Math.round(removedBefore.monthlyMinutes / 60)) : MAX_HOURS;
+  const [picked, setHours] = useState(startHours);
+  const hours = Math.min(picked, cap);
   const strictNote = existing?.strict
     ? `You removed ${existing.app}'s quota once before, so this one can't be removed or raised. You can still lower it.`
     : removedBefore
@@ -123,7 +126,7 @@ function QuotaFlow({ quotas, today, preset, presetPackage, existing, removals, l
                 size="lg"
                 disabled={has}
                 onClick={() => setApp(a)}
-                className="!h-auto !min-h-[60px] !w-full !justify-start !px-3.5 [&>span]:!w-full"
+                className="!h-auto !min-h-[60px] !w-full !justify-start !px-3.5 row-button"
               >
                 <span className="flex w-full items-center gap-3 text-left">
                   <AppGlyph app={a} size={36} muted={has} />
@@ -164,7 +167,7 @@ function QuotaFlow({ quotas, today, preset, presetPackage, existing, removals, l
           Monthly pool
           <HelpTip title="Monthly pool">One bucket of hours for the whole month, not a daily limit. Spend three hours on Sunday and none on Monday if you like. When it&apos;s empty the app locks until the 1st, and borrowing costs double.</HelpTip>
         </span>
-        <WheelPicker value={hours} min={MIN_HOURS} max={existing?.strict ? startHours : MAX_HOURS} onChange={setHours} unit="hours" label="Hours per month" />
+        <WheelPicker value={hours} min={MIN_HOURS} max={cap} onChange={setHours} unit="hours" label="Hours per month" />
         <span className="text-sm text-(--text-secondary)">About {perDay(hours * 60, daysInMonth(month))} min a day, used however you like</span>
         <ChipGroup
           label="Quick picks"
@@ -205,11 +208,11 @@ function QuotaFlow({ quotas, today, preset, presetPackage, existing, removals, l
             tone="danger"
             className="self-center"
             onConfirm={async () => {
+              router.push("/quotas");
               const res = await run("deleteQuota", { id: existing.id, today });
-              if (!res.ok) throw new Error(res.error);
+              if (!res.ok) return toast.fail(res.error);
               const token = res.undo;
               toast.say(`${existing.app} has no limit now`, token ? { label: "Undo", run: () => void undo(token) } : undefined);
-              router.push("/quotas");
             }}
           />
         )}

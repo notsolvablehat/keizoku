@@ -57,6 +57,8 @@ describe("copy", () => {
   it("headlines fit the day", () => {
     expect(headlineFor(0, 5, 0.1, true)).toBe("Easy day. The tiny versions count.");
     expect(headlineFor(0, 0, 0.1, false)).toMatch(/Rest is a habit/);
+    expect(headlineFor(4, 6, 0.1, false)).toMatch(/^Four down/);
+    expect(headlineFor(12, 20, 0.1, false)).toMatch(/^12 down/);
     expect(["All done. Well done.", "Done and dusted.", "Every habit, every one."]).toContain(headlineFor(5, 5, 0.3, false));
   });
 });

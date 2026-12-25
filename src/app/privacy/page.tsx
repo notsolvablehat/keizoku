@@ -33,8 +33,8 @@ export default function PrivacyPage() {
 
       <h2>Where your data lives</h2>
       <p>
-        <strong>On your phone (the app&apos;s phone mode).</strong> Your habits, check-ins, app quotas and counted
-        minutes are stored inside the app on your phone. They are not sent to Keizoku&apos;s servers. Uninstalling the app removes them.
+        <strong>On your phone (the app&apos;s phone mode).</strong> Your habits, goals, check-ins, app quotas and
+        counted minutes are stored inside the app on your phone. They are not sent to Keizoku&apos;s servers. Uninstalling the app removes them.
       </p>
       <p>
         <strong>On Keizoku&apos;s servers (the website, and the app when you sign in).</strong> When you create an
@@ -43,6 +43,7 @@ export default function PrivacyPage() {
       <ul>
         <li>your name and email address, and your password, which is stored only as a secure hash;</li>
         <li>your habits: their names, the full version and the minimum, which days they&apos;re for, and a reminder time if you set one;</li>
+        <li>your goals, if you set any: their names, their dates, and whether you got there;</li>
         <li>your check-ins (which habit, which day, and whether it was full, minimum or missed), your &ldquo;easy days&rdquo; (when you tapped Life happened) and your focus sessions;</li>
         <li>your app quotas: the app names and the minutes you give each one, any time you borrow, and which quotas you removed and when;</li>
         <li>if you turned on counting in the Android app, how many minutes each app with a quota was open each day;</li>
@@ -112,7 +113,7 @@ export default function PrivacyPage() {
       <h2>Deleting your data</h2>
       <p>
         You can delete your account on the <Link href="/delete-account">delete account page</Link>. This removes
-        your account and everything in it (habits, check-ins, easy days, focus sessions, quotas, counted minutes and sign-ins) from
+        your account and everything in it (habits, goals, check-ins, easy days, focus sessions, quotas, counted minutes and sign-ins) from
         Keizoku&apos;s database straight away. Copies may stay in the database provider&apos;s backups for a short
         time before they expire. Data kept in phone mode is deleted by clearing the app&apos;s data or uninstalling
         it.

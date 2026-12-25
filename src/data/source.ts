@@ -1,5 +1,6 @@
 import type { MutationResult } from "@/core/mutations";
 import type { AppState } from "@/lib/types";
+import { readTwice } from "@/lib/timed-fetch";
 import type { MutationName } from "@/lib/validate";
 import { api, HttpError, onSignedOut } from "@/data/transport";
 
@@ -13,7 +14,7 @@ import { api, HttpError, onSignedOut } from "@/data/transport";
 export const cachedState: (today: string) => AppState | undefined = () => undefined;
 
 export async function fetchState(today: string, signal?: AbortSignal): Promise<AppState> {
-  const res = await api(`/api/state?today=${today}`, { signal });
+  const res = await readTwice((ms) => api(`/api/state?today=${today}`, { signal }, ms));
   if (res.status === 401) {
     onSignedOut();
     throw new HttpError(401);

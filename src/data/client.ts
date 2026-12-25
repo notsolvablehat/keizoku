@@ -10,6 +10,7 @@ import { cachedState, fetchState, sendMutation } from "@/data/source";
 export type { MutationResult };
 
 export const STATE_KEY = ["state"] as const;
+const WRITES = ["write"] as const;
 
 export function mutate<N extends MutationName>(name: N, input: MutationInput<N>): Promise<MutationResult> {
   return sendMutation(name, input);
@@ -27,8 +28,13 @@ export function useAppState() {
   });
 }
 
+/** Whether applyLocal already shows this write's result, so nobody has to wait for the reload after it. */
+const showsAtOnce = (name: MutationName, input: unknown) =>
+  ["checkIn", "undoCheckIn", "setFloorDay", "reorderHabits", "archiveHabit", "deleteQuota", "closeGoal"].includes(name) ||
+  ((name === "saveHabit" || name === "saveGoal") && !!(input as { id?: string }).id);
+
 /** Instant feedback for the taps people make most; the server's answer replaces it. */
-function applyLocal<N extends MutationName>(s: AppState, name: N, input: MutationInput<N>): AppState {
+export function applyLocal<N extends MutationName>(s: AppState, name: N, input: MutationInput<N>): AppState {
   switch (name) {
     case "checkIn": {
       const i = input as MutationInput<"checkIn">;
@@ -48,6 +54,31 @@ function applyLocal<N extends MutationName>(s: AppState, name: N, input: Mutatio
       const at = new Map(i.ids.map((id, k) => [id, k]));
       return { ...s, habits: s.habits.map((h) => (at.has(h.id) ? { ...h, position: at.get(h.id)! } : h)) };
     }
+    case "archiveHabit": {
+      const i = input as MutationInput<"archiveHabit">;
+      return {
+        ...s,
+        habits: s.habits.map((h) => (h.id === i.id && !h.fixed ? { ...h, archivedOn: i.today } : h)),
+        checks: s.checks.filter((c) => !(c.habitId === i.id && c.date >= i.today)),
+      };
+    }
+    case "saveHabit": {
+      const i = input as MutationInput<"saveHabit">;
+      const set = { full: i.full, min: i.min, days: i.days, reminder: i.reminder, focus: i.focus, ...(i.goalId !== undefined ? { goalId: i.goalId } : {}) };
+      return { ...s, habits: s.habits.map((h) => (h.id === i.id ? { ...h, ...set, name: h.fixed ? h.name : i.name.trim() } : h)) };
+    }
+    case "saveGoal": {
+      const i = input as MutationInput<"saveGoal">;
+      return { ...s, goals: s.goals.map((g) => (g.id === i.id ? { ...g, name: i.name.trim(), endsOn: i.endsOn } : g)) };
+    }
+    case "closeGoal": {
+      const i = input as MutationInput<"closeGoal">;
+      return { ...s, goals: s.goals.map((g) => (g.id === i.id ? { ...g, outcome: i.outcome, closedOn: i.today } : g)) };
+    }
+    case "deleteQuota": {
+      const i = input as MutationInput<"deleteQuota">;
+      return { ...s, quotas: s.quotas.filter((q) => q.id !== i.id || q.strict) };
+    }
     default:
       return s;
   }
@@ -56,6 +87,7 @@ function applyLocal<N extends MutationName>(s: AppState, name: N, input: Mutatio
 export function useMutate() {
   const qc = useQueryClient();
   const m = useMutation({
+    mutationKey: WRITES,
     mutationFn: ({ name, input }: { name: MutationName; input: MutationInput<MutationName> }) => mutate(name, input as never),
     onMutate: async ({ name, input }) => {
       await qc.cancelQueries({ queryKey: STATE_KEY });
@@ -69,7 +101,12 @@ export function useMutate() {
     onError: (_e, _v, ctx) => {
       for (const [k, v] of ctx?.snapshots ?? []) qc.setQueryData(k, v);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: STATE_KEY }),
+    onSettled: (_r, _e, { name, input }) => {
+      // Another write is still on its way: reloading now would briefly bring back what it changed. It reloads when it's done.
+      if (qc.isMutating({ mutationKey: WRITES }) > 1) return;
+      const reload = qc.invalidateQueries({ queryKey: STATE_KEY });
+      if (!showsAtOnce(name, input)) return reload;
+    },
   });
   const { mutateAsync } = m;
   const run = useCallback(

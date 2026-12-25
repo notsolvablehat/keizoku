@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db, schema } from "@/db";
 import { getOwner } from "./owner";
 
-/** Marks a contact message read or unread. Owner only (OWNER_EMAILS). */
+/** Marks a contact message read or unread. Owner only (OWNER_USER_IDS). */
 export async function setMessageRead(id: string, read: boolean) {
   if (!(await getOwner())) throw new Error("Not allowed");
   if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) throw new Error("Bad id");

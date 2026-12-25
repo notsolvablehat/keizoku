@@ -13,6 +13,7 @@ import { askPermission, sendTestNotification } from "../notifications/schedule";
 import { clearPhoneExtras } from "../phone-extras";
 import { settings, useSettings } from "../settings-store";
 import { SERVER_URL, update, useApp } from "../state";
+import { clearQuotaLock } from "../usage";
 import { askToLeave } from "./leave";
 import { useResetData } from "./reset";
 import { LinkRow, Screen, Section, SwitchRow } from "./ui";
@@ -38,11 +39,9 @@ export function SettingsScreen() {
 
   const setLock = async (on: boolean) => {
     setNote(null);
-    // Turning it on asks once, so nobody locks themselves out with a lock their phone doesn't have.
-    if (on) {
-      const r = await verify("Confirm it's you to turn on App lock.");
-      if (!r.ok) return setNote({ tone: "warning", text: r.message });
-    }
+    // On: nobody locks themselves out with a lock their phone doesn't have. Off: not by whoever picked up the phone.
+    const r = await verify(`Confirm it's you to turn ${on ? "on" : "off"} App lock.`);
+    if (!r.ok) return setNote({ tone: "warning", text: r.message });
     await settings.set({ lock: on });
   };
 
@@ -116,6 +115,7 @@ function DeleteAccountSheet({ open, onClose }: { open: boolean; onClose: () => v
     setBusy(false);
     if (!r.ok) return setError(r.error);
     await clearPhoneExtras();
+    await clearQuotaLock();
     await update({ mode: null, pending: null });
     reset();
     onClose();

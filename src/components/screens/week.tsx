@@ -3,12 +3,11 @@ import { ArrowLeft, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useAppState } from "@/data/client";
-import { addDays, longDay, weekdayMon0, type ISODate } from "@/lib/dates";
+import { addDays, formatTime, longDay, weekdayMon0, type ISODate } from "@/lib/dates";
 import { activeHabits, countsOn, dayProgress, HISTORY_DAYS, indexChecks, statusOf } from "@/lib/habits";
 import type { CheckKind, Habit } from "@/lib/types";
 import { Button } from "../arc/button/button";
 import { LoadState } from "../app-shell";
-import { formatTime } from "./today";
 
 /**
  * The week at a glance, opened from Today (not a tab). Rows are habits, columns are Monday to Sunday:

@@ -13,7 +13,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as s from "../src/db/schema";
@@ -114,6 +114,17 @@ async function demo() {
     { name: "Duolingo", full: "One lesson", min: "Open the app", days: 127, reminder: null, focus: false, startedDaysAgo: 125, archivedDaysAgo: 35 },
   ]);
   const byName = Object.fromEntries(habits.map((h) => [h.name, h]));
+
+  // Two goals under way, one whose time was up yesterday (it asks "Did you get there?"), and one finished.
+  const [run, read, write] = await db.insert(s.goal).values([
+    { userId, name: "Run a 10k", startedOn: ago(46), endsOn: ago(-37) },
+    { userId, name: "Read 12 books", startedOn: ago(24), endsOn: ago(-157) },
+    { userId, name: "Write every day", startedOn: ago(15), endsOn: ago(1) },
+    { userId, name: "Finish the SQL course", startedOn: ago(60), endsOn: ago(25), outcome: "reached", closedOn: ago(25) },
+  ]).returning();
+  for (const [name, goalId] of [["Stretch", run.id], ["Gym", run.id], ["Read", read.id], ["Journal", write.id]]) {
+    await db.update(s.habit).set({ goalId }).where(eq(s.habit.id, byName[name].id));
+  }
 
   const floorDays = new Set([ago(70), ago(44), ago(9)]);
   await db.insert(s.floorDay).values([...floorDays].map((date) => ({ userId, date })));

@@ -143,6 +143,13 @@ input::placeholder {
   }
 }
 
+/* A uiarc Button used as a list row: its nested label wrappers (labelSlot, labelContent, labelPhase) fill the width. */
+.row-button > span,
+.row-button > span > span,
+.row-button > span > span > span {
+  width: 100% !important; /* the slot measures itself inline */
+}
+
 /* uiarc ToastStack sits above the floating dock. */
 .keizoku-toasts {
   bottom: calc(100px + env(safe-area-inset-bottom)) !important;

@@ -1,4 +1,4 @@
-import { SLOW, timedFetch } from "@/lib/timed-fetch";
+import { REQUEST_MS, SLOW, timedFetch } from "@/lib/timed-fetch";
 
 /**
  * How the screens reach the server. The website calls its own API with the session cookie; the Android
@@ -13,11 +13,11 @@ export class HttpError extends Error {
   }
 }
 
-export async function api(path: string, init: RequestInit = {}): Promise<Response> {
+export async function api(path: string, init: RequestInit = {}, ms = REQUEST_MS): Promise<Response> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   try {
-    return await timedFetch(path, { ...init, headers, credentials: "same-origin", cache: "no-store" });
+    return await timedFetch(path, { ...init, headers, credentials: "same-origin", cache: "no-store" }, ms);
   } catch (err) {
     if ((err as Error)?.name === "AbortError") throw err;
     if ((err as Error)?.message === SLOW) throw err;
@@ -28,5 +28,5 @@ export async function api(path: string, init: RequestInit = {}): Promise<Respons
 /** Where to send someone whose session is gone. A full page load, so no cached data survives. */
 export function onSignedOut() {
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign("/sign-in");
+  window.location.assign("/sign-in?ended=1");
 }

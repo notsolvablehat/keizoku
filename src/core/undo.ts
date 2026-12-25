@@ -9,13 +9,13 @@ import type { Db } from "./db";
  */
 
 type Row = Record<string, unknown>;
-const BY_ID = { habit: s.habit, focusSession: s.focusSession, quota: s.quota, quotaRemoval: s.quotaRemoval, quotaBorrow: s.quotaBorrow } as const;
+const BY_ID = { goal: s.goal, habit: s.habit, focusSession: s.focusSession, quota: s.quota, quotaRemoval: s.quotaRemoval, quotaBorrow: s.quotaBorrow } as const;
 const INSERTABLE = { ...BY_ID, quotaBorrow: s.quotaBorrow, checkIn: s.checkIn, quotaUsage: s.quotaUsage } as const;
 
 export type UndoStep =
   | { op: "del"; table: keyof typeof BY_ID; ids: string[] }
   | { op: "ins"; table: keyof typeof INSERTABLE; rows: Row[] }
-  | { op: "upd"; table: "habit" | "quota"; id: string; set: Row }
+  | { op: "upd"; table: "habit" | "quota" | "goal"; id: string; set: Row }
   /** Put a day's check-in back as it was: a kind, or none. */
   | { op: "check"; habitId: string; date: string; kind: "full" | "min" | "missed" | null }
   | { op: "floor"; date: string; on: boolean };

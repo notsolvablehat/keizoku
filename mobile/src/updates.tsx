@@ -25,6 +25,13 @@ const LAST_CHECK_KEY = "keizoku.updates.lastCheck";
 /** This bundle's number; 0 for the one inside the Play build before any release (vite.config.mts). */
 const THIS_BUNDLE = Number(import.meta.env.VITE_APP_BUNDLE ?? 0) || 0;
 
+/**
+ * Off until bundles are signed. The checksum sits next to the zip on the same website, so whoever got into the
+ * website could push code to every phone. Before turning this on: a key pair, its public half in
+ * capacitor.config.ts (CapacitorUpdater.publicKey), and release-app-update.mjs encrypting with the private half.
+ */
+const SIGNED_UPDATES = false;
+
 type Latest = { bundle: number; url: string; checksum: string; minNative: number };
 
 async function dueForCheck(): Promise<boolean> {
@@ -68,7 +75,7 @@ export function AppUpdates() {
     const check = async () => {
       if (!(await dueForCheck())) return;
       // Each on its own: no network, or Play missing (a sideloaded build), only skips that one.
-      await checkLiveUpdate().catch((err) => console.warn("Live update check failed", err));
+      if (SIGNED_UPDATES) await checkLiveUpdate().catch((err) => console.warn("Live update check failed", err));
       if (await checkPlayUpdate().catch(() => false)) setRestart(true);
     };
     void check();

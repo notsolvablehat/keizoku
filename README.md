@@ -55,7 +55,7 @@ Keizoku gets its **own database** in your Neon project, next to paisa's; paisa's
    - `BETTER_AUTH_SECRET`: a new one, `openssl rand -base64 32` (never paisa's or the local one)
    - `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL`: `https://<your-domain>` (sign-in breaks if this doesn't match the address you open)
    - `RESEND_API_KEY`, `EMAIL_FROM`: for password-reset emails (production refuses to send without them)
-   - `OWNER_EMAILS`, `NEXT_PUBLIC_CONTACT_EMAIL`: who reads /messages, and the address on the privacy page
+   - `OWNER_USER_IDS`, `NEXT_PUBLIC_CONTACT_EMAIL`: who reads /messages, and the address on the privacy page
    - optional: `DISABLE_SIGNUP=true`, `GOOGLE_SITE_VERIFICATION`
 4. Vercel › Settings › Functions: set the region to Neon's, so every query isn't a trip across the world.
 5. **The app:** give Claude the URL (or run `VITE_SERVER_URL=https://<your-domain> npm run android:sync` and build in Android Studio).
